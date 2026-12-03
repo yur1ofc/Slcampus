@@ -1,0 +1,9 @@
+node_modules/
+env-config.js
+.env
+.env.*
+*.log
+.vercel/
+.DS_Store
+Thumbs.db
+*.tmp

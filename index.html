@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SLCampus — Organizador de estudos, notas e revisões</title>
+    <meta name="description" content="SLCampus é o organizador de estudos completo: cadastre materiais, lance notas com peso, acompanhe revisões, estatísticas e rotina de estudos em um só lugar.">
+    <link rel="canonical" href="https://slcampus.vercel.app/">
+    <meta name="google-site-verification" content="LDfZp9nrvat5JG3SZqv3wF6PedCKXfGDydcO4m9pSRI" />
+    <meta name="theme-color" content="#0a0f1f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta property="og:title" content="SLCampus — Organizador de estudos">
+    <meta property="og:description" content="Organize materiais, notas, revisões e rotina de estudos em um só lugar. grátis e sem complicar.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SLCampus">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:url" content="https://slcampus.vercel.app">
+    <meta property="og:image" content="https://slcampus.vercel.app/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="SLCampus — organizador de estudos: estude melhor, sem complicar">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SLCampus — Organizador de estudos">
+    <meta name="twitter:description" content="Organize materiais, notas, revisões e rotina de estudos em um só lugar.">
+    <meta name="twitter:image" content="https://slcampus.vercel.app/og-image.png">
+    <meta name="twitter:image:alt" content="SLCampus — organizador de estudos: estude melhor, sem complicar">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <!-- iOS não lê SVG nem o manifest para o ícone de tela inicial — precisa deste PNG -->
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <!-- Preconnect: acelera o popup do Google e o carregamento de fontes/ícones -->
+    <link rel="preconnect" href="https://accounts.google.com">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="landing.css">
+    <link rel="stylesheet" href="scroll-motion.css">
+    <!-- CSS de terceiros NÃO bloqueia a pintura: baixa em paralelo (preload) e
+         entra como print, virando all quando pronto. Texto aparece com fonte
+         reserva (display=swap) e os ícones FA entram logo em seguida. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all';this.onload=null">
+    <!-- Landing: Fraunces (títulos) + Instrument Sans (texto) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all';this.onload=null">
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all';this.onload=null">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>#loading-screen{display:none!important}</style>
+    </noscript>
+
+    <!-- Motor de tema: carrega antes de tudo para evitar flash -->
+    <script src="theme-engine.js"></script>
+    <script defer src="scroll-motion.js"></script>
+    <!-- Medição anônima (sem cookies, sem terceiros): ver /cookies -->
+    <script defer src="analytics.js"></script>
+    <!-- Credenciais injetadas no build pelo inject-env.js -->
+    <script src="env-config.js"></script>
+    <!-- Firebase SDK carregado da CDN oficial gstatic.com. -->
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js"></script>
+    <script defer src="curriculum-catalog.js"></script>
+    <link rel="stylesheet" href="launch-polish.css">
+
+    <!-- SEO: dados estruturados p/ rich results -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "SLCampus",
+      "url": "https://slcampus.vercel.app/",
+      "description": "Organizador de estudos completo: materiais, notas com peso, revisões, estatísticas e rotina em um só lugar.",
+      "inLanguage": "pt-BR"
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "SLCampus",
+      "operatingSystem": "Web",
+      "applicationCategory": "EducationalApplication",
+      "url": "https://slcampus.vercel.app/",
+      "description": "App de organização de estudos com biblioteca de materiais, notas com peso, painel de revisões, estatísticas e diário de estudos.",
+      "inLanguage": "pt-BR",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+    }
+    </script>
+</head>
+<body>
+    <div id="app">
+        <div id="loading-screen" class="loading-container">
+            <div class="loading-spinner"></div>
+            <p id="loading-text">Preparando seu espaço...</p>
+        </div>
+
+        <!-- Watchdog independente: não depende de nenhum outro arquivo .js.
+             Garante que a tela de carregamento NUNCA fique travada pra
+             sempre — nem se o SDK do Firebase (ou qualquer outro script)
+             falhar ao carregar/executar. Sem isso, um erro bem no início
+             (ex.: script essencial não encontrado no cache offline) deixava
+             o app preso no spinner "Carregando..." indefinidamente, porque
+             o código que trocaria essa tela nunca chegava a rodar. -->
+        <script>
+        (function () {
+            var WATCHDOG_MS = 9000;
+            var recovered = false;
+
+            function showRecoveryUI(reason) {
+                if (recovered) return;
+                recovered = true;
+                var screen = document.getElementById('loading-screen');
+                var text = document.getElementById('loading-text');
+                if (!screen || screen.style.display === 'none') return;
+                if (text) {
+                    text.innerHTML =
+                        'Não foi possível carregar o app' + (reason ? ' (' + reason + ')' : '') + '.<br>' +
+                        'Se estiver offline, abra o app pelo menos uma vez com internet antes — depois disso ele funciona offline normalmente.<br>' +
+                        '<button onclick="location.reload()" style="margin-top:14px;padding:8px 18px;background:#3b82f6;border:none;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;font-size:.9rem;">Tentar novamente</button>';
+                }
+            }
+
+            // Pega falhas de carregamento de <script src="..."> (ex.: SDK do
+            // Firebase ausente do cache) e erros de execução não tratados.
+            window.addEventListener('error', function (e) {
+                if (e && e.target && e.target.tagName === 'SCRIPT') {
+                    showRecoveryUI('falha ao carregar ' + (e.target.src || 'um componente'));
+                }
+            }, true);
+
+            setTimeout(function () {
+                showRecoveryUI(null);
+            }, WATCHDOG_MS);
+        })();
+        </script>
+
+        <div id="network-banner" class="network-banner" hidden>
+            <i class="fas fa-wifi"></i>
+            <span id="network-banner-text">Você está offline. Algumas ações podem ser salvas localmente.</span>
+        </div>
+
+        <div id="pwa-install-card" class="pwa-install-card" hidden>
+            <div>
+                <strong>Instalar app</strong>
+                <p>Abra o SLCampus como app no celular ou PC.</p>
+            </div>
+            <div class="pwa-install-actions">
+                <button id="pwa-install-btn" class="btn-primary">Instalar</button>
+                <button id="pwa-install-close" class="btn-secondary">Agora não</button>
+            </div>
+        </div>
+
+        <!-- Landing page pública: aparece antes do login e funciona como apresentação do SLCampus.
+             Fica visível por padrão (inclusive sem JavaScript); o app a esconde quando há sessão. -->
+        <div id="landing-screen" class="landing-screen">
+            <noscript>
+                <div style="margin:12px;padding:12px 16px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#78350f;font-family:system-ui,sans-serif;font-size:14px;">
+                    O SLCampus precisa de JavaScript para entrar. Ative o JavaScript no seu navegador para continuar.
+                </div>
+            </noscript>
+            <header class="landing-nav">
+                <a class="landing-brand" href="#landing-screen" aria-label="SLCampus início">
+                    <img src="logo.png" alt="">
+                    <span>SLC<span>ampus</span></span>
+                </a>
+                <nav class="landing-nav-links" aria-label="Navegação">
+                    <a href="#landing-features">Recursos</a>
+                    <a href="#landing-how">Como funciona</a>
+                    <a href="/ferramentas/calculadora-de-media">Ferramentas grátis</a>
+                </nav>
+                <button type="button" class="landing-nav-login" id="landing-login-top">Entrar <i class="fas fa-arrow-right"></i></button>
+            </header>
+
+            <main aria-label="Apresentação do SLCampus">
+                <section class="landing-hero">
+                    <div class="landing-hero-copy">
+                        <h1>Estude melhor.<span>Sem complicar.</span></h1>
+                        <p class="landing-hero-text">Aulas, provas, tarefas e tempo de estudo num lugar só. Mande a foto ou o PDF da grade e o SLCampus monta suas matérias — depois ele mostra <strong>o que fazer agora.</strong></p>
+                        <div class="landing-actions">
+                            <button type="button" class="landing-primary" id="landing-login" data-slc-track="cta_start">
+                                Começar agora
+                            </button>
+                            <a class="landing-secondary" href="#landing-how">Ver como funciona</a>
+                        </div>
+                        <p class="landing-hero-note">Grátis agora, sem cartão. Entra com Google e leva menos de um minuto.</p>
+                        <div class="landing-mini-proof">
+                            <span>Grade por foto</span>
+                            <span>Mentor IA</span>
+                            <span>Notas com peso</span>
+                            <span>Foco</span>
+                        </div>
+                    </div>
+
+                    <div class="landing-visual" aria-label="Prévia da semana no SLCampus">
+                        <div class="landing-dashboard-card">
+                            <div class="landing-dashboard-top">
+                                <h2>Sua semana</h2>
+                                <span class="landing-overline">Semana 12</span>
+                            </div>
+                            <div class="landing-week">
+                                <div class="landing-day">
+                                    <div class="landing-day-name">Seg</div>
+                                    <div class="landing-slot is-a"><b>Cálculo I</b><small>19h</small></div>
+                                    <div class="landing-slot is-empty"></div>
+                                </div>
+                                <div class="landing-day">
+                                    <div class="landing-day-name">Ter</div>
+                                    <div class="landing-slot is-b"><b>Geometria</b><small>18h</small></div>
+                                    <div class="landing-slot is-a"><b>Cálculo I</b><small>19h</small></div>
+                                </div>
+                                <div class="landing-day">
+                                    <div class="landing-day-name">Qua</div>
+                                    <div class="landing-slot is-c"><b>Física I</b><small>20h</small></div>
+                                    <div class="landing-slot is-empty"></div>
+                                </div>
+                                <div class="landing-day">
+                                    <div class="landing-day-name">Qui</div>
+                                    <div class="landing-slot is-a"><b>Cálculo I</b><small>19h</small></div>
+                                    <div class="landing-slot is-b"><b>Geometria</b><small>18h</small></div>
+                                </div>
+                                <div class="landing-day">
+                                    <div class="landing-day-name">Sex</div>
+                                    <div class="landing-slot is-c"><b>Física I</b><small>20h</small></div>
+                                    <div class="landing-slot is-empty"></div>
+                                </div>
+                            </div>
+                            <div class="landing-dashboard-foot">
+                                <span>Próxima aula</span>
+                                <span><b>Química, em 2 dias</b></span>
+                            </div>
+                            <div class="landing-mentor-card">
+                                <div>
+                                    <strong>Comece por Física I</strong>
+                                    <small>25 min agora já fazem diferença.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="landing-features" class="landing-section landing-features-section">
+                    <div class="landing-section-head">
+                        <h2>Menos abas abertas.<span>Mais clareza para estudar.</span></h2>
+                    </div>
+                    <div class="landing-feature-grid">
+                        <article class="landing-feature-card"><h3>Sua grade em minutos</h3><p>Mande o PDF ou a foto do fluxograma: o app lê, monta as matérias e encaixa os horários. Sem digitar uma por uma.</p></article>
+                        <article class="landing-feature-card"><h3>Mentor IA</h3><p>Seu painel cruza sua rotina e mostra uma sugestão prática do que vale estudar agora.</p></article>
+                        <article class="landing-feature-card"><h3>Veja sua evolução</h3><p>Notas, frequência, horas e progresso ficam visíveis sem transformar sua rotina em uma planilha.</p></article>
+                        <article class="landing-feature-card"><h3>Foco no momento certo</h3><p>Abra uma sessão de foco, estude por blocos e volte para sua rotina sem perder o progresso.</p></article>
+                    </div>
+                </section>
+
+                <section id="landing-how" class="landing-section landing-how-section">
+                    <div class="landing-how-intro">
+                        <h2>Do caos da semana<span>para um próximo passo claro.</span></h2>
+                        <p>Você entra, organiza seu semestre e deixa o SLCampus transformar essas informações em uma rotina mais fácil de acompanhar.</p>
+                    </div>
+                    <div class="landing-steps">
+                        <div class="landing-step"><div class="landing-step-number">01</div><div><h3>Monte seu espaço</h3><p>Cadastre seu curso, matérias e horários uma vez.</p></div></div>
+                        <div class="landing-step"><div class="landing-step-number">02</div><div><h3>Veja o que importa</h3><p>Seu dashboard reúne tarefas, provas e progresso.</p></div></div>
+                        <div class="landing-step"><div class="landing-step-number">03</div><div><h3>Estude e evolua</h3><p>Use o foco e o Mentor IA para transformar plano em ação.</p></div></div>
+                    </div>
+                </section>
+
+                <section id="landing-faq" class="landing-section landing-faq-section">
+                    <div class="landing-section-head">
+                        <h2>Perguntas diretas.<span>Respostas curtas.</span></h2>
+                    </div>
+                    <div class="landing-faq-grid">
+                        <div class="landing-faq-item"><h3>É grátis mesmo?</h3><p>Sim. Nesta fase o SLCampus é grátis, sem cartão e sem prazo. Se um dia passar a ser pago, quem já usa é avisado antes.</p></div>
+                        <div class="landing-faq-item"><h3>Preciso instalar alguma coisa?</h3><p>Não. Funciona no navegador, no celular e no computador. O app para PC existe, mas é opcional.</p></div>
+                        <div class="landing-faq-item"><h3>Como eu entro?</h3><p>Com a sua conta Google. Não criamos senha nova, não pedimos cartão e não mandamos e-mail de confirmação.</p></div>
+                        <div class="landing-faq-item"><h3>Serve para ensino médio e concurso?</h3><p>Serve. No primeiro passo você escolhe faculdade, ensino médio, concurso ou objetivo pessoal — e o app ajusta o que pergunta.</p></div>
+                        <div class="landing-faq-item"><h3>Quanto tempo leva para montar?</h3><p>Cerca de dois minutos. Se você tiver o PDF ou a foto da grade, as matérias entram sozinhas.</p></div>
+                        <div class="landing-faq-item"><h3>Meus dados ficam privados?</h3><p>Ficam na sua conta. Sem anúncios, sem venda de dados e sem rastreadores de terceiros — só contagem anônima de visitas.</p></div>
+                    </div>
+                </section>
+
+                <section class="landing-final-cta">
+                    <div class="landing-final-content">
+                        <h2>Seu próximo estudo<span>começa aqui.</span></h2>
+                        <div>
+                            <p>É grátis, sem cartão. Entra com Google e monta em minutos.</p>
+                            <button type="button" class="landing-primary landing-primary-large" id="landing-login-bottom" data-slc-track="cta_start">Criar meu espaço</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="landing-footer">
+                <div class="landing-brand landing-brand-footer"><img src="logo.png" alt="SLCampus"><span>SLCampus</span></div>
+                <span>Organize. Estude. Evolua.</span>
+                <a class="landing-support-link" href="https://github.com/yur1ofc/study-life-control-d5e371131a12aeedd17a5926ec3e148091fa4388/releases/download/desktop-v1.0.0/SLCampus-Setup-1.0.0.exe" target="_blank" rel="noopener"><i class="fas fa-desktop"></i> Baixar para PC</a>
+                <a class="landing-support-link" href="https://link.mercadopago.com.br/slcampus" target="_blank" rel="noopener"><i class="fas fa-heart"></i> Apoie o SLCampus</a>
+                <nav class="landing-footer-legal" aria-label="Páginas legais">
+                    <a href="/ferramentas/">Ferramentas grátis</a>
+                    <a href="/privacidade">Política de Privacidade</a>
+                    <a href="/termos">Termos de Serviço</a>
+                    <a href="/cookies">Aviso de Cookies</a>
+                    <a href="/reembolso">Política de Reembolso</a>
+                    <span>© 2026 SLCampus · projeto pessoal de Yuri Menezes</span>
+                </nav>
+            </footer>
+        </div>
+
+        <main id="login-screen" class="login-container" style="display: none;">
+            <!-- Painel esquerdo: features -->
+            <div class="login-features-panel">
+                <div class="login-brand">
+                    <img src="logo.png" alt="SLCampus" class="brand-logo-img">
+                    <span>SLC</span>
+                </div>
+                <p class="login-headline">Organize seus estudos<br><span>de verdade.</span></p>
+                <p class="login-subline">Tudo que você precisa para estudar e se organizar em um só lugar.</p>
+                <ul class="login-features-list">
+                    <li><span>Mentor IA que analisa seus dados e sugere o que estudar agora</span></li>
+                    <li><span>Dashboard com gráficos de horas, notas e atividade</span></li>
+                    <li><span>Grade horária, provas, tarefas e sessões de estudo</span></li>
+                    <li><span>Modo Foco com timer Pomodoro integrado</span></li>
+                    <li><span>Sincronização em tempo real entre dispositivos</span></li>
+                </ul>
+            </div>
+            <!-- Painel direito: login -->
+            <div class="login-right-panel">
+                <div class="login-card">
+                    <button type="button" class="login-back-landing" id="back-to-landing"><i class="fas fa-arrow-left"></i> Voltar</button>
+                    <div class="login-header">
+                        <img src="logo.png" alt="SLCampus" class="brand-logo-img">
+                        <h1 id="login-headline">Crie seu espaço</h1>
+                        <p id="login-subline">Entra com Google — sem senha nova, sem cartão</p>
+                    </div>
+                    <!-- Teaser leve, só texto (sem imagem/script novo) — visível apenas no
+                         mobile, onde o painel de features grande fica escondido pelo CSS.
+                         Objetivo: comunicar valor concreto antes do botão de login, sem
+                         pesar o carregamento. -->
+                    <div class="login-mobile-teaser">
+                        <p class="login-mobile-headline">Tira uma foto da sua grade — o site monta tudo sozinho.</p>
+                        <ul class="login-mobile-bullets">
+                            <li>Avisa antes de você esquecer uma prova ou entrega</li>
+                            <li>Mostra exatamente o que estudar hoje</li>
+                            <li>Acompanha sua frequência automaticamente</li>
+                        </ul>
+                    </div>
+                    <div class="login-body">
+                        <button class="btn-google" id="login-google">
+                            <i class="fab fa-google"></i>
+                            Entrar com Google
+                        </button>
+                        <p class="login-cta-hint">Leva 10 segundos — sem formulário pra preencher.</p>
+                        <div id="login-error-msg" style="display:none;margin-top:14px;padding:10px 14px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);border-radius:10px;color:#ef4444;font-size:.88rem;text-align:center;"></div>
+                        <p class="login-disclosure"><i class="fas fa-lock"></i> Seus dados ficam só na sua conta — ninguém mais tem acesso a eles.</p>
+                        <p class="login-terms">Ao entrar, você concorda com os <a href="/termos">Termos de Serviço</a> e a <a href="/privacidade">Política de Privacidade</a>.</p>
+                        <p class="login-social">
+                            <a href="https://www.instagram.com/slcampus/" target="_blank" rel="noopener">
+                                <i class="fab fa-instagram"></i> @slcampus
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="setup-screen" class="setup-container" style="display: none;">
+            <div class="setup-card">
+                <div class="setup-header">
+                    <i class="fas fa-rocket"></i>
+                    <h1>Configuração Inicial</h1>
+                    <p>Vamos personalizar sua experiência</p>
+                </div>
+
+                <form id="setup-form" class="setup-form">
+                    <div class="form-section">
+                        <h2><i class="fas fa-user"></i> Informações Básicas</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nome completo</label>
+                                <input type="text" id="nome" placeholder="Digite seu nome" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Curso</label>
+                                <input type="text" id="curso" placeholder="Ex: Engenharia Civil" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Universidade</label>
+                                <input type="text" id="universidade" placeholder="Nome da universidade" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Semestre atual</label>
+                                <select id="semestre" required>
+                                    <option value="">Selecione</option>
+                                    <option value="1">1º Semestre</option>
+                                    <option value="2">2º Semestre</option>
+                                    <option value="3">3º Semestre</option>
+                                    <option value="4">4º Semestre</option>
+                                    <option value="5">5º Semestre</option>
+                                    <option value="6">6º Semestre</option>
+                                    <option value="7">7º Semestre</option>
+                                    <option value="8">8º Semestre</option>
+                                    <option value="9">9º Semestre</option>
+                                    <option value="10">10º Semestre</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2><i class="fas fa-clock"></i> Rotina e Disponibilidade</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Turno principal de estudo</label>
+                                <select id="turno-principal" required>
+                                    <option value="manha">Manhã</option>
+                                    <option value="tarde">Tarde</option>
+                                    <option value="noite">Noite</option>
+                                    <option value="madrugada">Madrugada</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Dias preferidos para estudar</label>
+                                <div class="checkbox-group" id="dias-preferidos-container">
+                                    <label><input type="checkbox" value="seg" checked> Seg</label>
+                                    <label><input type="checkbox" value="ter" checked> Ter</label>
+                                    <label><input type="checkbox" value="qua" checked> Qua</label>
+                                    <label><input type="checkbox" value="qui" checked> Qui</label>
+                                    <label><input type="checkbox" value="sex" checked> Sex</label>
+                                    <label><input type="checkbox" value="sab"> Sáb</label>
+                                    <label><input type="checkbox" value="dom"> Dom</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Horas máximas de estudo por dia</label>
+                                <input type="number" id="horas-maximas" min="1" max="12" value="6">
+                            </div>
+                            <div class="form-group">
+                                <label>Horário de sono aproximado</label>
+                                <input type="text" id="horario-sono" placeholder="Ex: 23:00 - 07:00">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tempo de deslocamento (minutos)</label>
+                                <input type="number" id="tempo-deslocamento" min="0" max="240" value="30">
+                            </div>
+                            <div class="form-group">
+                                <label>Tipo de rotina</label>
+                                <select id="tipo-rotina" required>
+                                    <option value="so-estuda">Só estuda</option>
+                                    <option value="estuda-trabalha">Estuda e trabalha</option>
+                                    <option value="estuda-estagio">Estuda e faz estágio</option>
+                                    <option value="rotina-pesada">Rotina pesada</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2><i class="fas fa-chart-line"></i> Perfil Acadêmico</h2>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nível de disciplina</label>
+                                <select id="nivel-disciplina" required>
+                                    <option value="baixo">Baixo - Preciso melhorar</option>
+                                    <option value="medio" selected>Médio - Consigo manter</option>
+                                    <option value="alto">Alto - Muito disciplinado</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Maior dificuldade atual</label>
+                                <select id="dificuldade-atual" required>
+                                    <option value="procrastinacao">Procrastinação</option>
+                                    <option value="organizacao">Falta de organização</option>
+                                    <option value="tempo">Pouco tempo</option>
+                                    <option value="materias">Dificuldade nas matérias</option>
+                                    <option value="constancia">Falta de constância</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h2><i class="fas fa-book"></i> Matérias do Semestre</h2>
+                        <div id="materias-container"></div>
+                        <button type="button" id="add-materia" class="btn-secondary">
+                            <i class="fas fa-plus"></i> Adicionar Matéria
+                        </button>
+                    </div>
+
+                    <div class="form-section">
+                        <h2><i class="fas fa-calendar-alt"></i> Grade de Aulas</h2>
+                        <div id="aulas-container"></div>
+                        <button type="button" id="add-aula" class="btn-secondary">
+                            <i class="fas fa-plus"></i> Adicionar Aula
+                        </button>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-rocket"></i> Iniciar Jornada
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="main-dashboard" style="display: none;">
+            <div class="dashboard-layout">
+                <aside class="sidebar">
+                    <div class="sidebar-header">
+                        <div class="logo">
+                            <img src="logo.png" alt="SLCampus" class="brand-logo-img">
+                            <span>SLC</span>
+                        </div>
+                    </div>
+
+                    <nav class="sidebar-nav" id="sidebar-nav">
+                        <div class="ctrl-k-hint" onclick="document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true}))">
+                            <i class="fas fa-search"></i>
+                            <span>Busca rápida</span>
+                            <kbd>Ctrl K</kbd>
+                        </div>
+                        <a href="#" class="nav-item active" data-view="dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a>
+                        <a href="#" class="nav-item" data-view="diario"><i class="fas fa-book-open"></i><span>Diário</span></a>
+                        <a href="#" class="nav-item" data-view="mentor-ia"><i class="fas fa-robot"></i><span>Mentor IA</span><span class="badge">IA</span></a>
+
+                        <!-- Grupo: Acadêmico -->
+                        <div class="nav-group">
+                            <button class="nav-group-header" data-group="academico">
+                                <span><i class="fas fa-graduation-cap"></i> Acadêmico</span>
+                                <i class="fas fa-chevron-down nav-group-arrow"></i>
+                            </button>
+                            <div class="nav-group-items" id="group-academico">
+                                <a href="#" class="nav-item" data-view="materias"><i class="fas fa-book"></i><span>Matérias</span></a>
+                                <a href="#" class="nav-item" data-view="grade-horaria"><i class="fas fa-calendar-week"></i><span>Grade Horária</span></a>
+                                <a href="#" class="nav-item" data-view="grade-curricular"><i class="fas fa-sitemap"></i><span>Grade Curricular</span></a>
+                                <a href="#" class="nav-item" data-view="cursos-extras"><i class="fas fa-language"></i><span>Cursos Extras</span></a>
+                                <a href="#" class="nav-item" data-view="situacao-academica"><i class="fas fa-heartbeat"></i><span>Situação Acadêmica</span></a>
+                                <a href="#" class="nav-item" data-view="previsao-notas"><i class="fas fa-chart-line"></i><span>Previsão de Notas</span></a>
+                            </div>
+                        </div>
+
+                        <!-- Grupo: Organização -->
+                        <div class="nav-group">
+                            <button class="nav-group-header" data-group="organizacao">
+                                <span><i class="fas fa-tasks"></i> Organização</span>
+                                <i class="fas fa-chevron-down nav-group-arrow"></i>
+                            </button>
+                            <div class="nav-group-items" id="group-organizacao">
+                                <a href="#" class="nav-item" data-view="tarefas"><i class="fas fa-tasks"></i><span>Tarefas</span></a>
+                                <a href="#" class="nav-item" data-view="provas"><i class="fas fa-graduation-cap"></i><span>Provas e Trabalhos</span></a>
+                                <a href="#" class="nav-item" data-view="sessoes"><i class="fas fa-clock"></i><span>Sessões de Estudo</span></a>
+                                <a href="#" class="nav-item" data-view="calendario"><i class="fas fa-calendar-alt"></i><span>Calendário</span></a>
+                                <a href="#" class="nav-item" data-view="habitos"><i class="fas fa-heart"></i><span>Hábitos</span></a>
+                                <a href="#" class="nav-item" data-view="foco"><i class="fas fa-bullseye"></i><span>Modo Foco</span></a>
+                            </div>
+                        </div>
+
+                        <!-- Grupo: Análise -->
+                        <div class="nav-group">
+                            <button class="nav-group-header" data-group="analise">
+                                <span><i class="fas fa-chart-bar"></i> Análise</span>
+                                <i class="fas fa-chevron-down nav-group-arrow"></i>
+                            </button>
+                            <div class="nav-group-items" id="group-analise">
+                                <a href="#" class="nav-item" data-view="mapa-aprendizado"><i class="fas fa-map"></i><span>Mapa de Aprendizado</span></a>
+                                <a href="#" class="nav-item" data-view="materiais"><i class="fas fa-folder"></i><span>Materiais</span></a>
+                                <a href="#" class="nav-item nav-item-featured" data-view="biblioteca"><i class="fas fa-layer-group"></i><span>Biblioteca</span><span class="nav-pill">NOVO</span></a>
+                                <a href="#" class="nav-item" data-view="estatisticas"><i class="fas fa-chart-bar"></i><span>Estatísticas</span></a>
+                            </div>
+                        </div>
+
+                        <a href="#" class="nav-item" data-view="configuracoes"><i class="fas fa-cog"></i><span>Configurações</span></a>
+                        <a href="#" class="nav-item" data-view="ajuda"><i class="fas fa-question-circle"></i><span>Ajuda</span></a>
+                    </nav>
+
+                    <!-- Modal busca rápida -->
+                    <div id="nav-search-modal" class="nav-search-modal" hidden>
+                        <div class="nav-search-overlay" id="nav-search-overlay"></div>
+                        <div class="nav-search-dialog">
+                            <div class="nav-search-input-wrap">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="nav-search-input" placeholder="Buscar seção..." autocomplete="off">
+                                <kbd>Esc</kbd>
+                            </div>
+                            <div class="nav-search-results" id="nav-search-results"></div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-footer">
+                        <div class="user-info" id="user-info">
+                            <img src="" alt="" class="user-avatar" id="user-avatar">
+                            <div class="user-details">
+                                <span class="user-name" id="sidebar-user-name">Carregando...</span>
+                                <span class="user-email" id="sidebar-user-email"></span>
+                            </div>
+                        </div>
+                        <div class="streak-info">
+                            <i class="fas fa-fire"></i>
+                            <span id="sidebar-streak">0 dias</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <main class="main-content">
+                    <div class="content-header">
+                        <button class="btn-icon mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-label="Abrir menu">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div class="page-title">
+                            <h1 id="page-title">Dashboard</h1>
+                        </div>
+                        <div id="semester-context-switcher" class="semester-context-switcher" aria-label="Semestre em visualização"></div>
+                        <div class="header-actions">
+
+                            <button class="btn-icon" id="daily-log-btn" onclick="window.diaryView?.openModal()" title="Registrar Dia">
+                                <i class="fas fa-clipboard-list"></i>
+                            </button>
+                            <div class="notification-badge" id="notification-badge" role="button" tabindex="0" aria-label="Notificações" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+                                <i class="fas fa-bell"></i>
+                                <span class="badge-count" id="notification-count">0</span>
+                            </div>
+                            <button class="btn-icon" id="refresh-data" title="Sincronizar dados">
+                                <i class="fas fa-sync-alt" id="refresh-data-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="view-container" class="view-container"></div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-sessao" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-clock"></i> Nova Sessão de Estudo</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-sessao" class="modal-form">
+                <div class="form-group">
+                    <label>Matéria</label>
+                    <select id="sessao-materia" required>
+                        <option value="">Selecione uma matéria</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo de estudo</label>
+                        <select id="sessao-tipo" required>
+                            <option value="teoria">Teoria</option>
+                            <option value="exercicios">Exercícios</option>
+                            <option value="revisao">Revisão</option>
+                            <option value="resumo">Resumo</option>
+                            <option value="pratica">Prática</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Duração (min)</label>
+                        <input type="number" id="sessao-duracao" min="15" max="240" value="60" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Data e horário</label>
+                    <input type="datetime-local" id="sessao-data" required>
+                </div>
+                <div class="form-group">
+                    <label>Tópico específico (opcional)</label>
+                    <input type="text" id="sessao-topico" placeholder="Ex: Derivadas">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Agendar Sessão</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-tarefa" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-tasks"></i> Nova Tarefa</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-tarefa" class="modal-form">
+                <div class="form-group">
+                    <label>Título da tarefa</label>
+                    <input type="text" id="tarefa-titulo" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Matéria</label>
+                        <select id="tarefa-materia" required>
+                            <option value="">Selecione</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Prioridade</label>
+                        <select id="tarefa-prioridade" required>
+                            <option value="alta">Alta</option>
+                            <option value="media">Média</option>
+                            <option value="baixa">Baixa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data limite</label>
+                        <input type="date" id="tarefa-data" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Estimativa (min)</label>
+                        <input type="number" id="tarefa-estimativa" min="15" value="60">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Adicionar Tarefa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-prova" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-graduation-cap"></i> Nova Prova/Trabalho</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-prova" class="modal-form">
+                <div class="form-group">
+                    <label>Título</label>
+                    <input type="text" id="prova-titulo" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Matéria</label>
+                        <select id="prova-materia" required>
+                            <option value="">Selecione</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="prova-tipo" required>
+                            <option value="prova">Prova</option>
+                            <option value="trabalho">Trabalho</option>
+                            <option value="lista">Lista de Exercícios</option>
+                            <option value="seminario">Seminário</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data</label>
+                        <input type="date" id="prova-data" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Peso (%)</label>
+                        <input type="number" id="prova-peso" min="0.1" max="100" step="0.1" value="100">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Importância</label>
+                    <select id="prova-importancia" required>
+                        <option value="alta">Alta - Decide muito</option>
+                        <option value="media">Média - Importante</option>
+                        <option value="baixa">Baixa - Pouco peso</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Horário <span class="text-secondary">(opcional)</span></label>
+                        <input type="time" id="prova-horario">
+                    </div>
+                    <div class="form-group">
+                        <label>Local/Sala <span class="text-secondary">(opcional)</span></label>
+                        <input type="text" id="prova-local" placeholder="Ex: Sala 12, online...">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>O que cai / observações <span class="text-secondary">(opcional)</span></label>
+                    <textarea id="prova-observacoes" rows="2" placeholder="Ex: capítulos 3 a 5, levar calculadora..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-aula" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-calendar-week"></i> Nova Aula</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-aula" class="modal-form">
+                <div class="form-group">
+                    <label>Disciplina</label>
+                    <select id="aula-materia" required>
+                        <option value="">Selecione</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dia da semana</label>
+                        <select id="aula-dia" required>
+                            <option value="0">Domingo</option>
+                            <option value="1">Segunda-feira</option>
+                            <option value="2">Terça-feira</option>
+                            <option value="3">Quarta-feira</option>
+                            <option value="4">Quinta-feira</option>
+                            <option value="5">Sexta-feira</option>
+                            <option value="6">Sábado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Horário início</label>
+                        <input type="time" id="aula-inicio" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Horário fim</label>
+                        <input type="time" id="aula-fim" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Sala</label>
+                        <input type="text" id="aula-sala" placeholder="Ex: 101">
+                    </div>
+                    <div class="form-group">
+                        <label>Professor</label>
+                        <input type="text" id="aula-professor" placeholder="Nome do professor">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Bloco/Campus</label>
+                    <input type="text" id="aula-bloco" placeholder="Ex: Bloco A">
+                </div>
+                <div class="form-group">
+                    <label>Cor da disciplina</label>
+                    <input type="color" id="aula-cor" value="#3b82f6">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar Aula</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-topico" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-map-marker-alt"></i> Novo Tópico</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-topico" class="modal-form">
+                <div class="form-group">
+                    <label>Matéria</label>
+                    <select id="topico-materia" required>
+                        <option value="">Selecione</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nome do tópico</label>
+                    <input type="text" id="topico-nome" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dificuldade (1-5)</label>
+                        <input type="number" id="topico-dificuldade" min="1" max="5" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="topico-status" required>
+                            <option value="nao-comecei">Não comecei</option>
+                            <option value="estudando">Estudando</option>
+                            <option value="revisando">Revisando</option>
+                            <option value="dominado">Dominado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confiança (1-5)</label>
+                    <input type="number" id="topico-confianca" min="1" max="5" value="3">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Adicionar Tópico</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-nota" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-star"></i> Registrar Nota</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-nota" class="modal-form">
+                <div class="form-group">
+                    <label>Matéria</label>
+                    <select id="nota-materia" required>
+                        <option value="">Selecione</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Avaliação</label>
+                    <input type="text" id="nota-avaliacao" placeholder="Ex: Prova 1, Trabalho" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nota obtida</label>
+                        <input type="text" id="nota-valor" inputmode="decimal" autocomplete="off" placeholder="Ex: 0,25" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Peso (%)</label>
+                        <input type="number" id="nota-peso" min="0.1" max="100" step="0.1" value="100">
+                    </div>
+                </div>
+                <small style="display:block;margin:-2px 0 8px;font-size:.73rem;line-height:1.55;opacity:.8;">O <strong>peso</strong> é a participação da avaliação na <strong>média final</strong> — os pesos somam até 100%. Ex.: prova que vale a nota cheia = 100%; experimento que vale 1 ponto de 10 = 10%.</small>
+                <small id="nota-peso-status" style="display:block;margin:-4px 0 8px;font-size:.74rem;line-height:1.5;"></small>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Registrar Nota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-material" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-folder"></i> Novo Material</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-material" class="modal-form">
+                <div class="form-group">
+                    <label>Título</label>
+                    <input type="text" id="material-titulo" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Matéria</label>
+                        <select id="material-materia" required>
+                            <option value="">Selecione</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="material-tipo" required>
+                            <option value="link">Link</option>
+                            <option value="pdf">PDF</option>
+                            <option value="video">Vídeo</option>
+                            <option value="anotacao">Anotação</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Conteúdo (URL ou texto)</label>
+                    <textarea id="material-conteudo" rows="3" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="modal-materia" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-book"></i> Matéria</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-materia" class="modal-form">
+                <div class="form-group">
+                    <label>Nome da matéria</label>
+                    <input type="text" id="materia-nome-modal" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dificuldade (1 a 5)</label>
+                        <input type="number" id="materia-dificuldade-modal" min="1" max="5" value="3" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Peso / Prioridade (1 a 5) <span style="font-weight:400;font-size:.82rem;color:#94a3b8">— quanto essa matéria exige de você vs as outras</span></label>
+                        <input type="number" id="materia-peso-modal" min="1" max="5" value="3" required>
+                        <small style="color:#64748b;font-size:.8rem">1 = pouco esforço &nbsp;|&nbsp; 3 = médio &nbsp;|&nbsp; 5 = prioridade máxima</small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nota desejada</label>
+                        <input type="number" id="materia-nota-desejada-modal" min="0" max="10" step="0.1" value="7" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Carga horária da matéria</label>
+                        <input type="number" id="materia-carga-horaria-modal" min="0" placeholder="Ex: 60">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Professor (opcional)</label>
+                    <input type="text" id="materia-professor-modal" placeholder="Nome do professor">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar Matéria</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-curriculum" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-sitemap"></i> Componente Curricular</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-curriculum" class="modal-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nome da disciplina/componente</label>
+                        <input type="text" id="curriculum-nome" required placeholder="Ex: Resistência dos Materiais I">
+                    </div>
+                    <div class="form-group">
+                        <label>Código do componente (opcional)</label>
+                        <input type="text" id="curriculum-codigo" placeholder="Ex: CET0150">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Semestre sugerido</label>
+                        <input type="number" id="curriculum-semestre" min="1" max="20" placeholder="Ex: 3">
+                    </div>
+                    <div class="form-group">
+                        <label>Carga horária</label>
+                        <input type="number" id="curriculum-carga-horaria" min="0" placeholder="Ex: 60" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="curriculum-status" required>
+                            <option value="nao-cursada">Não cursada</option>
+                            <option value="cursando">Cursando</option>
+                            <option value="concluida">Concluída</option>
+                            <option value="reprovada">Reprovada</option>
+                            <option value="trancada">Trancada</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="curriculum-tipo" required>
+                            <option value="obrigatoria">Obrigatória</option>
+                            <option value="optativa">Optativa</option>
+                            <option value="extensao">Extensão</option>
+                            <option value="atividade">Atividade complementar</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Carga horária rápida</label>
+                        <div class="ch-preset-buttons">
+                            <button type="button" class="btn-secondary btn-ch-preset" data-value="30">30h</button>
+                            <button type="button" class="btn-secondary btn-ch-preset" data-value="60">60h</button>
+                            <button type="button" class="btn-secondary btn-ch-preset" data-value="90">90h</button>
+                            <button type="button" class="btn-secondary btn-ch-preset" data-value="0">Personalizado</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Créditos (opcional)</label>
+                        <input type="number" id="curriculum-creditos" min="0" step="0.5" placeholder="Só use se realmente precisar">
+                        <small class="form-help">Pode deixar vazio. O sistema funciona normalmente só com carga horária.</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Pré-requisitos</label>
+                    <div id="curriculum-ai-suggestions" class="curriculum-ai-suggestions"></div>
+                    <div id="curriculum-prerequisitos-picker" class="prereq-picker">
+                        <div class="prereq-input-row">
+                            <input type="text" id="curriculum-prerequisito-busca" placeholder="Pesquise entre matérias já cadastradas ou digite uma nova">
+                            <button type="button" class="btn-secondary" id="btn-add-custom-prereq">Adicionar texto</button>
+                        </div>
+                        <div id="curriculum-prerequisitos-sugestoes" class="prereq-suggestions"></div>
+                        <div id="curriculum-prerequisitos-tags" class="selected-prereqs"></div>
+                        <input type="hidden" id="curriculum-prerequisitos">
+                        <small class="form-help">Você pode selecionar várias matérias. O sistema converte seus dados antigos para a nova lista automaticamente.</small>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea id="curriculum-observacoes" rows="4" placeholder="Anotações úteis sobre a disciplina"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar Componente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-extra-course" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-language"></i> Curso Extra</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="this.closest('.modal').style.display='none'">&times;</button>
+            </div>
+            <form id="form-extra-course" class="modal-form">
+                <div class="form-group">
+                    <label>Nome do curso</label>
+                    <input type="text" id="extra-course-nome" required placeholder="Ex: Duolingo - Inglês">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Plataforma</label>
+                        <input type="text" id="extra-course-plataforma" placeholder="Ex: Duolingo, Udemy, YouTube">
+                    </div>
+                    <div class="form-group">
+                        <label>Área</label>
+                        <input type="text" id="extra-course-area" placeholder="Ex: Idiomas, Programação">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Como você quer acompanhar esse curso?</label>
+                        <select id="extra-course-tipo">
+                            <option value="horas">Por carga horária (Duolingo, YouTube, curso avulso)</option>
+                            <option value="modulos">Por módulos/aulas (Udemy, Alura, playlist)</option>
+                            <option value="data">Por período (curso com início e fim, tipo escola)</option>
+                            <option value="manual">Só acompanhar manualmente (%)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="extra-course-status">
+                            <option value="planejado">Planejado</option>
+                            <option value="em-andamento" selected>Em andamento</option>
+                            <option value="concluido">Concluído</option>
+                            <option value="pausado">Pausado</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="extra-course-group-horas">
+                    <div class="form-group">
+                        <label>Meta total (horas)</label>
+                        <input type="number" id="extra-course-meta-horas" min="0" placeholder="Ex: 120">
+                    </div>
+                    <div class="form-group">
+                        <label>Horas já estudadas</label>
+                        <input type="number" id="extra-course-horas-estudadas" min="0" step="0.5" placeholder="Ex: 8">
+                    </div>
+                </div>
+                <div class="form-row" id="extra-course-group-modulos">
+                    <div class="form-group">
+                        <label>Total de módulos/aulas</label>
+                        <input type="number" id="extra-course-total-modulos" min="0" placeholder="Ex: 40">
+                    </div>
+                    <div class="form-group">
+                        <label>Módulos/aulas concluídos</label>
+                        <input type="number" id="extra-course-modulos-concluidos" min="0" placeholder="Ex: 12">
+                    </div>
+                </div>
+                <div class="form-row" id="extra-course-group-data">
+                    <div class="form-group">
+                        <label>Data prevista de término</label>
+                        <input type="date" id="extra-course-data-fim">
+                    </div>
+                    <div class="form-group">
+                        <label>Carga horária total (opcional)</label>
+                        <input type="number" id="extra-course-carga-total" min="0" placeholder="Ex: 200">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data de início</label>
+                        <input type="date" id="extra-course-data-inicio">
+                    </div>
+                    <div class="form-group">
+                        <label id="extra-course-progresso-label">Percentual concluído (%)</label>
+                        <input type="number" id="extra-course-progresso" min="0" max="100" placeholder="Deixe em branco p/ calcular automático">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Link (opcional)</label>
+                        <input type="url" id="extra-course-link" placeholder="https://...">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea id="extra-course-observacoes" rows="4" placeholder="Anotações, metas, sequência de estudos..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar Curso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal unificado do Diário (substitui os antigos modal-daily-log e
+         modal-class-diary — ver diary-view.js). Data compartilhada no topo,
+         seção "Meu Dia" e um bloco por aula, podendo adicionar quantas
+         quiser. Conteúdo do formulário é montado dinamicamente. -->
+    <div id="modal-diario" class="modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2><i class="fas fa-book-open"></i> <span id="modal-diario-titulo">Registro do dia</span></h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="document.getElementById('modal-diario').style.display='none'">&times;</button>
+            </div>
+            <form id="form-diario" class="modal-form" onsubmit="window.diaryView?.handleSubmit(event)">
+                <div class="form-group">
+                    <label>Data</label>
+                    <input type="date" id="diario-data" required>
+                </div>
+
+                <div class="form-section">
+                    <h3>📚 Meu dia</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Estudo — início</label>
+                            <input type="time" id="diario-estudo-inicio">
+                        </div>
+                        <div class="form-group">
+                            <label>Estudo — fim</label>
+                            <input type="time" id="diario-estudo-fim">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Energia do dia</label>
+                            <input type="hidden" id="diario-energia" value="media">
+                            <div class="diario-pill-group" data-pill-target="diario-energia">
+                                <button type="button" class="diario-pill" data-val="baixa">🔴 Baixa</button>
+                                <button type="button" class="diario-pill active" data-val="media">🟡 Média</button>
+                                <button type="button" class="diario-pill" data-val="alta">🟢 Alta</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Foco do dia</label>
+                            <input type="hidden" id="diario-foco" value="normal">
+                            <div class="diario-pill-group" data-pill-target="diario-foco">
+                                <button type="button" class="diario-pill" data-val="ruim">🔴 Ruim</button>
+                                <button type="button" class="diario-pill active" data-val="normal">🟡 Normal</button>
+                                <button type="button" class="diario-pill" data-val="bom">🟢 Bom</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="diario-trabalhou"> Trabalhei hoje
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Duração do trabalho (min)</label>
+                            <input type="number" id="diario-trabalho-duracao" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Observações do dia</label>
+                        <textarea id="diario-observacoes" rows="2" placeholder="Algo relevante sobre o dia..."></textarea>
+                    </div>
+                </div>
+
+                <div id="diario-aulas-container"></div>
+
+                <button type="button" class="btn-secondary" id="diario-add-aula-btn" style="width:100%; margin-top:4px;">
+                    <i class="fas fa-plus"></i> Adicionar aula do dia
+                </button>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar no Diário</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-aula-detail" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-calendar-week"></i> Detalhes da Aula</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="document.getElementById('modal-aula-detail').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="aula-detail-info">
+                    <p><strong>Matéria:</strong> <span id="aula-detail-materia"></span></p>
+                    <p><strong>Horário:</strong> <span id="aula-detail-horario"></span></p>
+                    <p><strong>Sala:</strong> <span id="aula-detail-sala"></span></p>
+                    <p><strong>Professor:</strong> <span id="aula-detail-professor"></span></p>
+
+                    <div class="aula-detail-presenca" id="aula-detail-presenca"></div>
+
+                    <h4>Último conteúdo registrado</h4>
+                    <div id="aula-detail-ultimo-conteudo" class="aula-detail-conteudo"></div>
+
+                    <button class="btn-primary" onclick="window.diaryView?.openModal(null, document.getElementById('aula-detail-materia').textContent)">
+                        <i class="fas fa-plus"></i> Registrar Diário
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-whats-now" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-lightbulb"></i> O que estudar agora?</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="document.getElementById('modal-whats-now').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="whats-now-content" class="whats-now-content"></div>
+                <button class="btn-primary" onclick="document.getElementById('modal-whats-now').style.display='none'">Entendi!</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-grade-structure" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-chart-pie"></i> Configurar Estrutura de Notas</h2>
+                <button type="button" class="close-modal" aria-label="Fechar" onclick="document.getElementById('modal-grade-structure').style.display='none'">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="grade-structure-materia" class="grade-structure-materia"></div>
+                <div id="grade-structure-items"></div>
+                <button class="btn-secondary" onclick="app.addGradeStructureItem()">
+                    <i class="fas fa-plus"></i> Adicionar Avaliação
+                </button>
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="app.saveGradeStructure()">Salvar Estrutura</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" role="status" aria-live="polite"></div>
+
+    <script defer src="firebase-config.js"></script>
+<script defer src="security.js"></script>
+<script defer src="utils.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="landing.js"></script>
+<script defer src="database.js"></script>
+<script defer src="daily-log.js"></script>
+<script defer src="class-diary.js"></script>
+<script defer src="diary-view.js"></script>
+<script defer src="review-system.js"></script>
+<script defer src="grade-calculator.js"></script>
+<script defer src="subject-difficulty.js"></script>
+<script defer src="smart-dashboard.js"></script>
+<script defer src="ai-assistant.js"></script>
+<script defer src="schedule.js"></script>
+<script defer src="views.js"></script>
+<script defer src="tutorial.js"></script>
+<script defer src="app.js"></script>
+<script defer src="semester-finish.js"></script>
+<script defer src="semester-archive-viewer.js"></script>
+<script defer src="universidades-brasil.js"></script>
+<script defer src="concursos-brasil.js"></script>
+<script defer src="ensino-medio-curriculo.js"></script>
+<script defer src="setup-wizard.js"></script>
+<script defer src="launch-ready.js"></script>
+<script defer src="script.js"></script>
+<script defer src="dashboard-prioritario.js"></script>
+<script defer src="smart-habits.js"></script>
+<script defer src="onboarding-simplificado.js"></script>
+<script defer src="perfil-adaptativo.js"></script>
+<script defer src="profile-experience.js"></script>
+<script defer src="schedule-ia-import.js"></script>
+<script defer src="subjects-curriculum-sync.js"></script>
+<script defer src="grade-structure-modal.js"></script>
+<div id="mobile-nav-overlay" class="mobile-nav-overlay" hidden></div>
+    <script defer src="grade-ia-import.js"></script>
+    <script defer src="setup-onboarding-enhancer.js"></script>
+    <script defer src="app-enhancements.js"></script>
+    <script defer src="xp-widget.js"></script>
+    <script defer src="calendar-feed.js"></script>
+    <script defer src="push-notifications.js"></script>
+    <script defer src="auto-notification-prompt.js"></script>
+    <script defer src="modal-scroll-fix.js"></script>
+    <script defer src="study-availability.js"></script>
+    <script defer src="availability-ui.js"></script>
+    <script defer src="exam-study-popup.js"></script>
+    <script defer src="quick-search.js"></script>
+    <script defer src="export-data.js"></script>
+
+    <script defer src="launch-polish.js"></script>
+    <script defer src="improvements.js"></script>
+    <script defer src="feedback-widget.js"></script>
+    <script defer src="ux-improvements.js"></script>
+    <script defer src="reprovado-ecosystem.js"></script>
+
+    <script defer src="semester-context.js"></script>
+    <script defer src="semester-history-manager.js"></script>
+    <script defer src="academic-intelligence.js"></script>
+    <script defer src="vercel-blob-client.js"></script>
+    <script defer src="resource-library.js"></script>
+    <script defer src="account-security.js"></script>
+    <script defer src="audit-fixes.js"></script>
+    <script defer src="product-shell.js"></script>
+    <script defer src="focus-engine.js"></script>
+<script defer src="learning-intelligence-v18.js"></script>
+<script defer src="adaptive-learning-engine.js"></script>
+<script defer src="notification-ui.js"></script>
+<script defer src="telegram-integration.js"></script>
+<!-- Aviso de cookies (item 3 / LGPD): só dados essenciais, sem rastreamento. Autocontido pra funcionar na landing e no app. -->
+<div id="cookie-notice" class="slc-cookie-notice" role="region" aria-label="Aviso de cookies" hidden>
+    <div class="slc-cookie-text">
+        <i class="fas fa-cookie-bite" aria-hidden="true"></i>
+        <p>Usamos apenas cookies essenciais para o app funcionar — <strong>sem cookies de rastreamento, sem anúncios</strong>. Contamos visitas de forma anônima e agregada. <a href="/cookies">Saiba mais</a></p>
+    </div>
+    <button type="button" id="cookie-notice-accept" class="slc-cookie-btn">Entendi</button>
+</div>
+<style>
+.slc-cookie-notice{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1400;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:rgba(11,16,27,.97);border:1px solid rgba(148,163,184,.22);border-radius:16px;padding:14px 18px;box-shadow:0 20px 50px rgba(0,0,0,.5);backdrop-filter:blur(12px);font-family:'Plus Jakarta Sans',system-ui,sans-serif;animation:slcCookieIn .35s ease both}
+.slc-cookie-notice[hidden]{display:none!important}
+.slc-cookie-text{display:flex;align-items:flex-start;gap:11px;flex:1;min-width:230px}
+.slc-cookie-text i{color:#60a5fa;font-size:16px;margin-top:3px}
+.slc-cookie-text p{margin:0;color:#9ba7bb;font-size:13px;line-height:1.55}
+.slc-cookie-text strong{color:#f7f9ff}
+.slc-cookie-text a{color:#82a8ff;font-weight:700}
+.slc-cookie-text a:hover{color:#fff}
+.slc-cookie-btn{border:0;background:#f3efe6;color:#17150f;border-radius:11px;padding:10px 22px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:transform .15s,background .15s;white-space:nowrap}
+.slc-cookie-btn:hover{transform:translateY(-1px);background:#fffdf8}
+.slc-cookie-btn:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}
+@keyframes slcCookieIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:560px){.slc-cookie-notice{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:13px 15px}.slc-cookie-btn{width:100%}}
+@media (prefers-reduced-motion:reduce){.slc-cookie-notice{animation:none}}
+</style>
+<script>
+(function () {
+    try {
+        if (localStorage.getItem('slc_cookie_notice') === 'ok') return;
+        var box = document.getElementById('cookie-notice');
+        if (!box) return;
+        box.hidden = false;
+        // Enquanto o aviso estiver aberto, reserva espaço no rodapé das telas
+        // de login para o CTA não ficar atrás do banner fixo no mobile.
+        document.body.classList.add('slc-cookie-open');
+        var btn = document.getElementById('cookie-notice-accept');
+        if (btn) btn.addEventListener('click', function () {
+            try { localStorage.setItem('slc_cookie_notice', 'ok'); } catch (e) {}
+            box.hidden = true;
+            document.body.classList.remove('slc-cookie-open');
+        });
+    } catch (e) {}
+})();
+</script>
+</body>
+</html>

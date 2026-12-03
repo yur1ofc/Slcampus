@@ -1,0 +1,298 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Funções auxiliares ─────────────────────────────────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Limite de tamanho para campos de texto livres (previne abusos de storage)
+    function strLen(field, max) {
+      return field is string && field.size() <= max;
+    }
+
+    // Validação de schema do catálogo comunitário
+    function validCatalogSchema(docId) {
+      let d = request.resource.data;
+      return d.key == docId
+        && strLen(d.faculdade, 120)
+        && strLen(d.curso, 120)
+        && d.subjects is list
+        && d.subjects.size() <= 200          // máx 200 matérias por catálogo
+        // createdAt/updatedAt são ISO strings gravadas por curriculum-catalog.js
+        // (new Date().toISOString()) — NÃO são timestamps do Firestore. Exigir
+        // `is timestamp` aqui negaria toda escrita do catálogo.
+        && strLen(d.updatedAt, 30)
+        && strLen(d.createdAt, 40);
+    }
+
+    // Validação de tamanho do documento do usuário (o limite real do Firestore é 1 MiB).
+    // Essas regras limitam o crescimento dos arrays principais; o tamanho final
+    // do documento também é validado pelo Firestore.
+    // `is list` em cada campo é type-safety: sem ele, um string/mapa com o mesmo
+    // nome passaria pelo .size() e corromperia o schema (verificado: todos os
+    // campos abaixo são gravados como array pelo cliente e pelo servidor).
+    function validUserDocSize() {
+      // Limita arrays principais para evitar crescimento ilimitado
+      let d = request.resource.data;
+      return (!('sessions'   in d) || (d.sessions is list && d.sessions.size()   <= 5000))
+          && (!('tasks'      in d) || (d.tasks is list && d.tasks.size()      <= 2000))
+          && (!('exams'      in d) || (d.exams is list && d.exams.size()      <= 500))
+          && (!('materials'  in d) || (d.materials is list && d.materials.size()  <= 2000))
+          && (!('grades'     in d) || (d.grades is list && d.grades.size()     <= 2000))
+          && (!('dailyLogs'  in d) || (d.dailyLogs is list && d.dailyLogs.size()  <= 3650))  // ~10 anos
+          && (!('classDiaries' in d) || (d.classDiaries is list && d.classDiaries.size() <= 5000))
+          && (!('curriculum' in d) || (d.curriculum is list && d.curriculum.size() <= 500))
+          && (!('extraCourses' in d) || (d.extraCourses is list && d.extraCourses.size() <= 200))
+          && (!('pushSubscriptions' in d) || (d.pushSubscriptions is list && d.pushSubscriptions.size() <= 10))
+          && (!('sentReminders' in d) || (d.sentReminders is list && d.sentReminders.size() <= 500))
+          && (!('sentTelegramReminders' in d) || (d.sentTelegramReminders is list && d.sentTelegramReminders.size() <= 500))
+          && (!('telegramProcessedUpdates' in d) || (d.telegramProcessedUpdates is list && d.telegramProcessedUpdates.size() <= 300))
+          && (!('telegramInbox' in d) || (d.telegramInbox is list && d.telegramInbox.size() <= 200))
+          && (!('learningEvidence' in d) || (d.learningEvidence is list && d.learningEvidence.size() <= 5000))
+          && (!('questionAttempts' in d) || (d.questionAttempts is list && d.questionAttempts.size() <= 5000))
+          && (!('reviews' in d) || (d.reviews is list && d.reviews.size() <= 2000))
+          && (!('learningMap' in d) || (d.learningMap is list && d.learningMap.size() <= 2000))
+          && (!('classSchedule' in d) || (d.classSchedule is list && d.classSchedule.size() <= 500))
+          && (!('archivedSemesters' in d) || (d.archivedSemesters is list && d.archivedSemesters.size() <= 20));
+    }
+
+    // Campos gravados exclusivamente pelo servidor (Telegram/cron). O cliente
+    // não pode criá-los nem alterá-los: um chatId controlado pelo usuário
+    // transformaria o backend em proxy de spam. As assinaturas de push
+    // continuam graváveis pelo cliente (o navegador as renova), mas são
+    // validadas no servidor antes de qualquer envio.
+    // Comparações diretas de map/list com null causam erro de avaliação nas
+    // regras; por isso o tipo é checado antes de comparar os valores.
+    function changedMapField(field) {
+      let n = request.resource.data.get(field, null);
+      let o = resource.data.get(field, null);
+      return (n is map) != (o is map) || (n is map && o is map && n != o);
+    }
+
+    function changedListField(field) {
+      let n = request.resource.data.get(field, null);
+      let o = resource.data.get(field, null);
+      return (n is list) != (o is list) || (n is list && o is list && n != o);
+    }
+
+    function changedStringField(field) {
+      let n = request.resource.data.get(field, null);
+      let o = resource.data.get(field, null);
+      return (n is string) != (o is string) || (n is string && o is string && n != o);
+    }
+
+    function touchesServerOnlyUserFields() {
+      // Em create o Firestore também avalia esta regra. O método retorna
+      // false nesse caso; uma tentativa real de alterar os campos abaixo é
+      // negada (pode registrar "evaluation error" no log, sem afetar o create).
+      return request.method == 'update' && (
+           changedMapField('telegram')
+        || changedListField('telegramInbox')
+        || changedListField('sentReminders')
+        || changedListField('sentTelegramReminders')
+        || changedStringField('telegramLinkCode')
+        || changedStringField('lastPushTestAt')
+      );
+    }
+
+    function createsServerOnlyUserFields() {
+      let d = request.resource.data;
+      return ('telegram' in d && d.telegram != null)
+          || ('telegramLinkCode' in d && d.telegramLinkCode != null)
+          || ('lastPushTestAt' in d)
+          || ('telegramInbox' in d && d.telegramInbox.size() > 0)
+          || ('sentReminders' in d && d.sentReminders.size() > 0)
+          || ('sentTelegramReminders' in d && d.sentTelegramReminders.size() > 0);
+    }
+
+    // ─── Presença online — somente Vercel/Firebase Admin SDK ────────────────
+    // O navegador nunca pode ler, criar, alterar ou apagar presença diretamente.
+    match /user_presence/{userId} {
+      allow read, write: if false;
+    }
+
+    // ─── Dados do usuário ────────────────────────────────────────────────────
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && validUserDocSize()
+        && !createsServerOnlyUserFields();
+      allow update: if isOwner(userId)
+        && validUserDocSize()
+        && !touchesServerOnlyUserFields();
+    }
+
+    match /users/{userId}/resources/{resourceId} {
+      // Recursos são privados e têm schema próprio. Não existe um wildcard
+      // permissivo abaixo desta regra: no Firestore, allows sobrepostos são
+      // combinados com OR, então um wildcard poderia anular estas validações.
+      allow read, delete: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() <= 180
+        && request.resource.data.tipo in ['pdf','video','ebook','link','site']
+        && request.resource.data.materia is string
+        && request.resource.data.materia.size() <= 120
+        && request.resource.data.descricao is string
+        && request.resource.data.descricao.size() <= 800
+        && request.resource.data.url is string
+        && request.resource.data.url.size() <= 2000
+        && request.resource.data.storagePath is string
+        && request.resource.data.storagePath.size() <= 500
+        && request.resource.data.tags is list
+        && request.resource.data.tags.size() <= 10
+        && request.resource.data.favorito is bool
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+
+      allow update: if isOwner(userId)
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() <= 180
+        && request.resource.data.tipo in ['pdf','video','ebook','link','site']
+        && request.resource.data.materia is string
+        && request.resource.data.materia.size() <= 120
+        && request.resource.data.descricao is string
+        && request.resource.data.descricao.size() <= 800
+        && request.resource.data.url is string
+        && request.resource.data.url.size() <= 2000
+        && request.resource.data.storagePath is string
+        && request.resource.data.storagePath.size() <= 500
+        && request.resource.data.tags is list
+        && request.resource.data.tags.size() <= 10
+        && request.resource.data.favorito is bool
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'titulo', 'tipo', 'materia', 'descricao', 'url', 'storagePath',
+          'tags', 'favorito', 'updatedAt'
+        ]);
+    }
+
+    // ─── Catálogo comunitário ────────────────────────────────────────────────
+
+    match /community_catalogs/{docId} {
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && validCatalogSchema(docId)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && resource.data.createdBy == request.auth.uid
+        && validCatalogSchema(docId)
+        && resource.data.key == docId
+        && request.resource.data.key == resource.data.key
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      allow delete: if false;
+    }
+
+    match /community_catalogs/{docId}/{document=**} {
+      allow read: if isSignedIn();
+      allow write, delete: if false;
+    }
+
+    // ─── Submissions comunitárias ─────────────────────────────────────────────
+
+    match /community_catalog_submissions/{docId} {
+      // Contribuições podem conter sourceUserEmail; não ficam legíveis para outros usuários.
+      allow read: if false;
+
+      allow create: if isSignedIn()
+        && request.resource.data.sourceUserId == request.auth.uid
+        && strLen(request.resource.data.faculdade, 120)
+        && strLen(request.resource.data.curso, 120)
+        && request.resource.data.subjects is list
+        && request.resource.data.subjects.size() <= 200
+        && strLen(request.resource.data.submittedAt, 30);
+
+      allow update, delete: if false;
+    }
+
+    // ─── Contadores de IA — SOMENTE servidor ───────────────────────────────
+    // As quotas agora usam Firebase Admin SDK dentro das Vercel Functions.
+    // O navegador não pode ler, alterar ou resetar esses contadores.
+    match /ai_usage/{userId} {
+      allow read, write: if false;
+    }
+
+    match /mentor_usage/{userId} {
+      allow read, write: if false;
+    }
+
+    match /gemini_usage_global/counter {
+      allow read, write: if false;
+    }
+
+    // Logs internos de chamadas Gemini: somente servidor.
+    match /gemini_ai_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    // ─── Feed de calendário assinável (.ics) ───────────────────────────────────
+    // Cada usuário publica uma "foto" pública (mas sem nome nem e-mail) das
+    // provas/tarefas/sessões/aulas nesse documento, identificado por um token
+    // aleatório e longo (gerado em calendar-feed.js). Leitura é pública de
+    // A leitura individual é pública para permitir assinaturas .ics sem login.
+    // `list` não é permitido: cai na regra catch-all negada ao final.
+    match /calendar_feeds/{token} {
+      allow get: if true;
+
+      // reviews (revisão espaçada) foi adicionado depois dos demais campos
+      // e ficou de fora dessa validação por um tempo — limite de 1000 casa
+      // com o corte que calendar-feed.js já aplica no buildSnapshot().
+      allow create: if isSignedIn()
+        && token.size() >= 24 && token.size() <= 64
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.exams is list && request.resource.data.exams.size() <= 500
+        && request.resource.data.tasks is list && request.resource.data.tasks.size() <= 2000
+        && request.resource.data.sessions is list && request.resource.data.sessions.size() <= 500
+        && request.resource.data.classSchedule is list && request.resource.data.classSchedule.size() <= 200
+        && request.resource.data.reviews is list && request.resource.data.reviews.size() <= 1000;
+
+      allow update: if isSignedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.exams is list && request.resource.data.exams.size() <= 500
+        && request.resource.data.tasks is list && request.resource.data.tasks.size() <= 2000
+        && request.resource.data.sessions is list && request.resource.data.sessions.size() <= 500
+        && request.resource.data.classSchedule is list && request.resource.data.classSchedule.size() <= 200
+        && request.resource.data.reviews is list && request.resource.data.reviews.size() <= 1000;
+
+      // Apagar o token revoga a URL antiga (usado ao "gerar novo link").
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ─── Feedback in-app (feedback-widget.js) ─────────────────────────────────
+    // Qualquer usuário logado pode criar um feedback próprio. Ninguém lê,
+    // edita ou apaga pelo app — só você, direto no Console do Firebase.
+
+    match /feedback/{docId} {
+      allow read, update, delete: if false;
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && strLen(request.resource.data.mensagem, 2000)
+        && request.resource.data.tipo in ['bug', 'sugestao', 'elogio']
+        // criadoEm é ISO string (feedback-widget.js usa toISOString()) — NÃO é
+        // timestamp do Firestore; o campo também não se chama createdAt.
+        && strLen(request.resource.data.criadoEm, 40);
+    }
+
+    // ─── Proteção padrão: nega tudo que não foi explicitamente permitido ──────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

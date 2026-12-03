@@ -1,0 +1,152 @@
+{
+  "buildCommand": "node inject-env.js",
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "functions": {
+    "api/gemini.js": {
+      "maxDuration": 300
+    },
+    "api/mentor-chat.js": {
+      "maxDuration": 30
+    },
+    "api/send-reminders.js": {
+      "maxDuration": 60
+    },
+    "api/blob-download.js": {
+      "maxDuration": 60
+    },
+    "api/blob-url.js": {
+      "maxDuration": 30
+    }
+  },
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "/admin-ai",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/track",
+      "destination": "/api/admin-users?mode=track"
+    },
+    {
+      "source": "/api/admin-ai-usage",
+      "destination": "/api/admin-users?mode=ai"
+    },
+    {
+      "source": "/api/presence-heartbeat",
+      "destination": "/api/admin-users?mode=presence"
+    },
+    {
+      "source": "/api/telegram-file",
+      "destination": "/api/telegram?mode=file"
+    },
+    {
+      "source": "/api/telegram-link",
+      "destination": "/api/telegram?mode=link"
+    },
+    {
+      "source": "/api/telegram-webhook",
+      "destination": "/api/telegram?mode=webhook"
+    },
+    {
+      "source": "/api/notification-health",
+      "destination": "/api/notifications?mode=health"
+    },
+    {
+      "source": "/api/push-test",
+      "destination": "/api/notifications?mode=test"
+    },
+    {
+      "source": "/api/delete-account",
+      "destination": "/api/account-actions?mode=delete"
+    },
+    {
+      "source": "/api/delete-account.js",
+      "destination": "/api/account-actions?mode=delete"
+    },
+    {
+      "source": "/api/focus-schedule",
+      "destination": "/api/account-actions?mode=focus"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/send-reminders",
+      "schedule": "0 12 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/service-worker.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "0"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "same-site"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.google.com https://www.gstatic.com https://cdnjs.cloudflare.com https://vercel.com https://blob.vercel-storage.com https://*.blob.vercel-storage.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; manifest-src 'self'; worker-src 'self' blob:"
+        }
+      ]
+    },
+    {
+      "source": "/api/admin-users",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, private"
+        }
+      ]
+    },
+    {
+      "source": "/api/admin-ai-usage",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, private"
+        }
+      ]
+    }
+  ],
+  "$schema": "https://openapi.vercel.sh/vercel.json"
+}
