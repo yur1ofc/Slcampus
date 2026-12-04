@@ -60,7 +60,8 @@ try {
     });
 
     console.log('[inject-env] env-config.js gerado com sucesso!');
-    keys.forEach(k => console.log(`  ${k}: ${process.env[k].slice(0, 8)}...`));
+    // Não logar valores (nem prefixos) de variáveis de ambiente no build.
+    keys.forEach(k => console.log(`  ${k}: configurada (${process.env[k].length} caracteres)`));
 
     if (!process.env.VAPID_PUBLIC_KEY) {
       console.warn('[inject-env] VAPID_PUBLIC_KEY não configurada — alarmes por push ficarão desativados (calendário .ics continua funcionando normalmente).');

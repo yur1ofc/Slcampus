@@ -46,12 +46,12 @@
     <!-- Landing: Fraunces (títulos) + Instrument Sans (texto) -->
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all';this.onload=null">
-    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all';this.onload=null">
     <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
         <style>#loading-screen{display:none!important}</style>
     </noscript>
 
@@ -63,11 +63,11 @@
     <!-- Credenciais injetadas no build pelo inject-env.js -->
     <script src="env-config.js"></script>
     <!-- Firebase SDK carregado da CDN oficial gstatic.com. -->
-    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js" integrity="sha384-4gq9w/AGf72FXdNQ3Kn3EqWP7633NbCMjpYHt8YCZyXf23o2opcuAr4cif41tLrC" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js" integrity="sha384-xtdq4MQqPj1dB5DQsuw9O7dh4kHhMP/Wp5u8O1jiaWiou13ZfJIgiccjtVK2pBhL" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js" integrity="sha384-Qgqc/HETq5lqJnRDqWnV1AZGw3pgMYNUVaqLLN1W/55XuWK94epwbCQrOvdoh1Zo" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js" integrity="sha384-yTXgVdKIoM5XuQZ1AGw9zFUgmu45OeHYpGDbbWtXHu/qOJxneVAXbw5Rh5CGninE" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js" integrity="sha384-NDFDftmSWhHkz3UIclV1BgVjP4jQatEUrT4I3UH3s3rOSAjwtTIGM332IgOKDs/d" crossorigin="anonymous"></script>
     <script defer src="curriculum-catalog.js"></script>
     <link rel="stylesheet" href="launch-polish.css">
 
@@ -382,21 +382,21 @@
                         <h2><i class="fas fa-user"></i> Informações Básicas</h2>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Nome completo</label>
+                                <label for="nome">Nome completo</label>
                                 <input type="text" id="nome" placeholder="Digite seu nome" required>
                             </div>
                             <div class="form-group">
-                                <label>Curso</label>
+                                <label for="curso">Curso</label>
                                 <input type="text" id="curso" placeholder="Ex: Engenharia Civil" required>
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Universidade</label>
+                                <label for="universidade">Universidade</label>
                                 <input type="text" id="universidade" placeholder="Nome da universidade" required>
                             </div>
                             <div class="form-group">
-                                <label>Semestre atual</label>
+                                <label for="semestre">Semestre atual</label>
                                 <select id="semestre" required>
                                     <option value="">Selecione</option>
                                     <option value="1">1º Semestre</option>
@@ -418,7 +418,7 @@
                         <h2><i class="fas fa-clock"></i> Rotina e Disponibilidade</h2>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Turno principal de estudo</label>
+                                <label for="turno-principal">Turno principal de estudo</label>
                                 <select id="turno-principal" required>
                                     <option value="manha">Manhã</option>
                                     <option value="tarde">Tarde</option>
@@ -442,22 +442,22 @@
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Horas máximas de estudo por dia</label>
+                                <label for="horas-maximas">Horas máximas de estudo por dia</label>
                                 <input type="number" id="horas-maximas" min="1" max="12" value="6">
                             </div>
                             <div class="form-group">
-                                <label>Horário de sono aproximado</label>
+                                <label for="horario-sono">Horário de sono aproximado</label>
                                 <input type="text" id="horario-sono" placeholder="Ex: 23:00 - 07:00">
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Tempo de deslocamento (minutos)</label>
+                                <label for="tempo-deslocamento">Tempo de deslocamento (minutos)</label>
                                 <input type="number" id="tempo-deslocamento" min="0" max="240" value="30">
                             </div>
                             <div class="form-group">
-                                <label>Tipo de rotina</label>
+                                <label for="tipo-rotina">Tipo de rotina</label>
                                 <select id="tipo-rotina" required>
                                     <option value="so-estuda">Só estuda</option>
                                     <option value="estuda-trabalha">Estuda e trabalha</option>
@@ -472,7 +472,7 @@
                         <h2><i class="fas fa-chart-line"></i> Perfil Acadêmico</h2>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Nível de disciplina</label>
+                                <label for="nivel-disciplina">Nível de disciplina</label>
                                 <select id="nivel-disciplina" required>
                                     <option value="baixo">Baixo - Preciso melhorar</option>
                                     <option value="medio" selected>Médio - Consigo manter</option>
@@ -480,7 +480,7 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Maior dificuldade atual</label>
+                                <label for="dificuldade-atual">Maior dificuldade atual</label>
                                 <select id="dificuldade-atual" required>
                                     <option value="procrastinacao">Procrastinação</option>
                                     <option value="organizacao">Falta de organização</option>
@@ -652,14 +652,14 @@
             </div>
             <form id="form-sessao" class="modal-form">
                 <div class="form-group">
-                    <label>Matéria</label>
+                    <label for="sessao-materia">Matéria</label>
                     <select id="sessao-materia" required>
                         <option value="">Selecione uma matéria</option>
                     </select>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Tipo de estudo</label>
+                        <label for="sessao-tipo">Tipo de estudo</label>
                         <select id="sessao-tipo" required>
                             <option value="teoria">Teoria</option>
                             <option value="exercicios">Exercícios</option>
@@ -669,16 +669,16 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Duração (min)</label>
+                        <label for="sessao-duracao">Duração (min)</label>
                         <input type="number" id="sessao-duracao" min="15" max="240" value="60" required>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Data e horário</label>
+                    <label for="sessao-data">Data e horário</label>
                     <input type="datetime-local" id="sessao-data" required>
                 </div>
                 <div class="form-group">
-                    <label>Tópico específico (opcional)</label>
+                    <label for="sessao-topico">Tópico específico (opcional)</label>
                     <input type="text" id="sessao-topico" placeholder="Ex: Derivadas">
                 </div>
                 <div class="form-actions">
@@ -696,18 +696,18 @@
             </div>
             <form id="form-tarefa" class="modal-form">
                 <div class="form-group">
-                    <label>Título da tarefa</label>
+                    <label for="tarefa-titulo">Título da tarefa</label>
                     <input type="text" id="tarefa-titulo" required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Matéria</label>
+                        <label for="tarefa-materia">Matéria</label>
                         <select id="tarefa-materia" required>
                             <option value="">Selecione</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Prioridade</label>
+                        <label for="tarefa-prioridade">Prioridade</label>
                         <select id="tarefa-prioridade" required>
                             <option value="alta">Alta</option>
                             <option value="media">Média</option>
@@ -717,11 +717,11 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Data limite</label>
+                        <label for="tarefa-data">Data limite</label>
                         <input type="date" id="tarefa-data" required>
                     </div>
                     <div class="form-group">
-                        <label>Estimativa (min)</label>
+                        <label for="tarefa-estimativa">Estimativa (min)</label>
                         <input type="number" id="tarefa-estimativa" min="15" value="60">
                     </div>
                 </div>
@@ -740,18 +740,18 @@
             </div>
             <form id="form-prova" class="modal-form">
                 <div class="form-group">
-                    <label>Título</label>
+                    <label for="prova-titulo">Título</label>
                     <input type="text" id="prova-titulo" required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Matéria</label>
+                        <label for="prova-materia">Matéria</label>
                         <select id="prova-materia" required>
                             <option value="">Selecione</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Tipo</label>
+                        <label for="prova-tipo">Tipo</label>
                         <select id="prova-tipo" required>
                             <option value="prova">Prova</option>
                             <option value="trabalho">Trabalho</option>
@@ -762,16 +762,16 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Data</label>
+                        <label for="prova-data">Data</label>
                         <input type="date" id="prova-data" required>
                     </div>
                     <div class="form-group">
-                        <label>Peso (%)</label>
+                        <label for="prova-peso">Peso (%)</label>
                         <input type="number" id="prova-peso" min="0.1" max="100" step="0.1" value="100">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Importância</label>
+                    <label for="prova-importancia">Importância</label>
                     <select id="prova-importancia" required>
                         <option value="alta">Alta - Decide muito</option>
                         <option value="media">Média - Importante</option>
@@ -780,16 +780,16 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Horário <span class="text-secondary">(opcional)</span></label>
+                        <label for="prova-horario">Horário <span class="text-secondary">(opcional)</span></label>
                         <input type="time" id="prova-horario">
                     </div>
                     <div class="form-group">
-                        <label>Local/Sala <span class="text-secondary">(opcional)</span></label>
+                        <label for="prova-local">Local/Sala <span class="text-secondary">(opcional)</span></label>
                         <input type="text" id="prova-local" placeholder="Ex: Sala 12, online...">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>O que cai / observações <span class="text-secondary">(opcional)</span></label>
+                    <label for="prova-observacoes">O que cai / observações <span class="text-secondary">(opcional)</span></label>
                     <textarea id="prova-observacoes" rows="2" placeholder="Ex: capítulos 3 a 5, levar calculadora..."></textarea>
                 </div>
                 <div class="form-actions">
@@ -807,14 +807,14 @@
             </div>
             <form id="form-aula" class="modal-form">
                 <div class="form-group">
-                    <label>Disciplina</label>
+                    <label for="aula-materia">Disciplina</label>
                     <select id="aula-materia" required>
                         <option value="">Selecione</option>
                     </select>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Dia da semana</label>
+                        <label for="aula-dia">Dia da semana</label>
                         <select id="aula-dia" required>
                             <option value="0">Domingo</option>
                             <option value="1">Segunda-feira</option>
@@ -828,30 +828,30 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Horário início</label>
+                        <label for="aula-inicio">Horário início</label>
                         <input type="time" id="aula-inicio" required>
                     </div>
                     <div class="form-group">
-                        <label>Horário fim</label>
+                        <label for="aula-fim">Horário fim</label>
                         <input type="time" id="aula-fim" required>
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Sala</label>
+                        <label for="aula-sala">Sala</label>
                         <input type="text" id="aula-sala" placeholder="Ex: 101">
                     </div>
                     <div class="form-group">
-                        <label>Professor</label>
+                        <label for="aula-professor">Professor</label>
                         <input type="text" id="aula-professor" placeholder="Nome do professor">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Bloco/Campus</label>
+                    <label for="aula-bloco">Bloco/Campus</label>
                     <input type="text" id="aula-bloco" placeholder="Ex: Bloco A">
                 </div>
                 <div class="form-group">
-                    <label>Cor da disciplina</label>
+                    <label for="aula-cor">Cor da disciplina</label>
                     <input type="color" id="aula-cor" value="#3b82f6">
                 </div>
                 <div class="form-actions">
@@ -869,22 +869,22 @@
             </div>
             <form id="form-topico" class="modal-form">
                 <div class="form-group">
-                    <label>Matéria</label>
+                    <label for="topico-materia">Matéria</label>
                     <select id="topico-materia" required>
                         <option value="">Selecione</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Nome do tópico</label>
+                    <label for="topico-nome">Nome do tópico</label>
                     <input type="text" id="topico-nome" required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Dificuldade (1-5)</label>
+                        <label for="topico-dificuldade">Dificuldade (1-5)</label>
                         <input type="number" id="topico-dificuldade" min="1" max="5" value="3">
                     </div>
                     <div class="form-group">
-                        <label>Status</label>
+                        <label for="topico-status">Status</label>
                         <select id="topico-status" required>
                             <option value="nao-comecei">Não comecei</option>
                             <option value="estudando">Estudando</option>
@@ -894,7 +894,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Confiança (1-5)</label>
+                    <label for="topico-confianca">Confiança (1-5)</label>
                     <input type="number" id="topico-confianca" min="1" max="5" value="3">
                 </div>
                 <div class="form-actions">
@@ -912,22 +912,22 @@
             </div>
             <form id="form-nota" class="modal-form">
                 <div class="form-group">
-                    <label>Matéria</label>
+                    <label for="nota-materia">Matéria</label>
                     <select id="nota-materia" required>
                         <option value="">Selecione</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Avaliação</label>
+                    <label for="nota-avaliacao">Avaliação</label>
                     <input type="text" id="nota-avaliacao" placeholder="Ex: Prova 1, Trabalho" required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Nota obtida</label>
+                        <label for="nota-valor">Nota obtida</label>
                         <input type="text" id="nota-valor" inputmode="decimal" autocomplete="off" placeholder="Ex: 0,25" required>
                     </div>
                     <div class="form-group">
-                        <label>Peso (%)</label>
+                        <label for="nota-peso">Peso (%)</label>
                         <input type="number" id="nota-peso" min="0.1" max="100" step="0.1" value="100">
                     </div>
                 </div>
@@ -948,18 +948,18 @@
             </div>
             <form id="form-material" class="modal-form">
                 <div class="form-group">
-                    <label>Título</label>
+                    <label for="material-titulo">Título</label>
                     <input type="text" id="material-titulo" required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Matéria</label>
+                        <label for="material-materia">Matéria</label>
                         <select id="material-materia" required>
                             <option value="">Selecione</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Tipo</label>
+                        <label for="material-tipo">Tipo</label>
                         <select id="material-tipo" required>
                             <option value="link">Link</option>
                             <option value="pdf">PDF</option>
@@ -969,7 +969,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Conteúdo (URL ou texto)</label>
+                    <label for="material-conteudo">Conteúdo (URL ou texto)</label>
                     <textarea id="material-conteudo" rows="3" required></textarea>
                 </div>
                 <div class="form-actions">
@@ -988,32 +988,32 @@
             </div>
             <form id="form-materia" class="modal-form">
                 <div class="form-group">
-                    <label>Nome da matéria</label>
+                    <label for="materia-nome-modal">Nome da matéria</label>
                     <input type="text" id="materia-nome-modal" required>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Dificuldade (1 a 5)</label>
+                        <label for="materia-dificuldade-modal">Dificuldade (1 a 5)</label>
                         <input type="number" id="materia-dificuldade-modal" min="1" max="5" value="3" required>
                     </div>
                     <div class="form-group">
-                        <label>Peso / Prioridade (1 a 5) <span style="font-weight:400;font-size:.82rem;color:#94a3b8">— quanto essa matéria exige de você vs as outras</span></label>
+                        <label for="materia-peso-modal">Peso / Prioridade (1 a 5) <span style="font-weight:400;font-size:.82rem;color:#94a3b8">— quanto essa matéria exige de você vs as outras</span></label>
                         <input type="number" id="materia-peso-modal" min="1" max="5" value="3" required>
                         <small style="color:#64748b;font-size:.8rem">1 = pouco esforço &nbsp;|&nbsp; 3 = médio &nbsp;|&nbsp; 5 = prioridade máxima</small>
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Nota desejada</label>
+                        <label for="materia-nota-desejada-modal">Nota desejada</label>
                         <input type="number" id="materia-nota-desejada-modal" min="0" max="10" step="0.1" value="7" required>
                     </div>
                     <div class="form-group">
-                        <label>Carga horária da matéria</label>
+                        <label for="materia-carga-horaria-modal">Carga horária da matéria</label>
                         <input type="number" id="materia-carga-horaria-modal" min="0" placeholder="Ex: 60">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Professor (opcional)</label>
+                    <label for="materia-professor-modal">Professor (opcional)</label>
                     <input type="text" id="materia-professor-modal" placeholder="Nome do professor">
                 </div>
                 <div class="form-actions">
@@ -1032,27 +1032,27 @@
             <form id="form-curriculum" class="modal-form">
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Nome da disciplina/componente</label>
+                        <label for="curriculum-nome">Nome da disciplina/componente</label>
                         <input type="text" id="curriculum-nome" required placeholder="Ex: Resistência dos Materiais I">
                     </div>
                     <div class="form-group">
-                        <label>Código do componente (opcional)</label>
+                        <label for="curriculum-codigo">Código do componente (opcional)</label>
                         <input type="text" id="curriculum-codigo" placeholder="Ex: CET0150">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Semestre sugerido</label>
+                        <label for="curriculum-semestre">Semestre sugerido</label>
                         <input type="number" id="curriculum-semestre" min="1" max="20" placeholder="Ex: 3">
                     </div>
                     <div class="form-group">
-                        <label>Carga horária</label>
+                        <label for="curriculum-carga-horaria">Carga horária</label>
                         <input type="number" id="curriculum-carga-horaria" min="0" placeholder="Ex: 60" required>
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Status</label>
+                        <label for="curriculum-status">Status</label>
                         <select id="curriculum-status" required>
                             <option value="nao-cursada">Não cursada</option>
                             <option value="cursando">Cursando</option>
@@ -1062,7 +1062,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Tipo</label>
+                        <label for="curriculum-tipo">Tipo</label>
                         <select id="curriculum-tipo" required>
                             <option value="obrigatoria">Obrigatória</option>
                             <option value="optativa">Optativa</option>
@@ -1082,13 +1082,13 @@
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Créditos (opcional)</label>
+                        <label for="curriculum-creditos">Créditos (opcional)</label>
                         <input type="number" id="curriculum-creditos" min="0" step="0.5" placeholder="Só use se realmente precisar">
                         <small class="form-help">Pode deixar vazio. O sistema funciona normalmente só com carga horária.</small>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Pré-requisitos</label>
+                    <label for="curriculum-prerequisito-busca">Pré-requisitos</label>
                     <div id="curriculum-ai-suggestions" class="curriculum-ai-suggestions"></div>
                     <div id="curriculum-prerequisitos-picker" class="prereq-picker">
                         <div class="prereq-input-row">
@@ -1102,7 +1102,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Observações</label>
+                    <label for="curriculum-observacoes">Observações</label>
                     <textarea id="curriculum-observacoes" rows="4" placeholder="Anotações úteis sobre a disciplina"></textarea>
                 </div>
                 <div class="form-actions">
@@ -1120,22 +1120,22 @@
             </div>
             <form id="form-extra-course" class="modal-form">
                 <div class="form-group">
-                    <label>Nome do curso</label>
+                    <label for="extra-course-nome">Nome do curso</label>
                     <input type="text" id="extra-course-nome" required placeholder="Ex: Duolingo - Inglês">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Plataforma</label>
+                        <label for="extra-course-plataforma">Plataforma</label>
                         <input type="text" id="extra-course-plataforma" placeholder="Ex: Duolingo, Udemy, YouTube">
                     </div>
                     <div class="form-group">
-                        <label>Área</label>
+                        <label for="extra-course-area">Área</label>
                         <input type="text" id="extra-course-area" placeholder="Ex: Idiomas, Programação">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Como você quer acompanhar esse curso?</label>
+                        <label for="extra-course-tipo">Como você quer acompanhar esse curso?</label>
                         <select id="extra-course-tipo">
                             <option value="horas">Por carga horária (Duolingo, YouTube, curso avulso)</option>
                             <option value="modulos">Por módulos/aulas (Udemy, Alura, playlist)</option>
@@ -1144,7 +1144,7 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label>Status</label>
+                        <label for="extra-course-status">Status</label>
                         <select id="extra-course-status">
                             <option value="planejado">Planejado</option>
                             <option value="em-andamento" selected>Em andamento</option>
@@ -1155,52 +1155,52 @@
                 </div>
                 <div class="form-row" id="extra-course-group-horas">
                     <div class="form-group">
-                        <label>Meta total (horas)</label>
+                        <label for="extra-course-meta-horas">Meta total (horas)</label>
                         <input type="number" id="extra-course-meta-horas" min="0" placeholder="Ex: 120">
                     </div>
                     <div class="form-group">
-                        <label>Horas já estudadas</label>
+                        <label for="extra-course-horas-estudadas">Horas já estudadas</label>
                         <input type="number" id="extra-course-horas-estudadas" min="0" step="0.5" placeholder="Ex: 8">
                     </div>
                 </div>
                 <div class="form-row" id="extra-course-group-modulos">
                     <div class="form-group">
-                        <label>Total de módulos/aulas</label>
+                        <label for="extra-course-total-modulos">Total de módulos/aulas</label>
                         <input type="number" id="extra-course-total-modulos" min="0" placeholder="Ex: 40">
                     </div>
                     <div class="form-group">
-                        <label>Módulos/aulas concluídos</label>
+                        <label for="extra-course-modulos-concluidos">Módulos/aulas concluídos</label>
                         <input type="number" id="extra-course-modulos-concluidos" min="0" placeholder="Ex: 12">
                     </div>
                 </div>
                 <div class="form-row" id="extra-course-group-data">
                     <div class="form-group">
-                        <label>Data prevista de término</label>
+                        <label for="extra-course-data-fim">Data prevista de término</label>
                         <input type="date" id="extra-course-data-fim">
                     </div>
                     <div class="form-group">
-                        <label>Carga horária total (opcional)</label>
+                        <label for="extra-course-carga-total">Carga horária total (opcional)</label>
                         <input type="number" id="extra-course-carga-total" min="0" placeholder="Ex: 200">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Data de início</label>
+                        <label for="extra-course-data-inicio">Data de início</label>
                         <input type="date" id="extra-course-data-inicio">
                     </div>
                     <div class="form-group">
-                        <label id="extra-course-progresso-label">Percentual concluído (%)</label>
+                        <label for="extra-course-progresso" id="extra-course-progresso-label">Percentual concluído (%)</label>
                         <input type="number" id="extra-course-progresso" min="0" max="100" placeholder="Deixe em branco p/ calcular automático">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Link (opcional)</label>
+                        <label for="extra-course-link">Link (opcional)</label>
                         <input type="url" id="extra-course-link" placeholder="https://...">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Observações</label>
+                    <label for="extra-course-observacoes">Observações</label>
                     <textarea id="extra-course-observacoes" rows="4" placeholder="Anotações, metas, sequência de estudos..."></textarea>
                 </div>
                 <div class="form-actions">
@@ -1222,7 +1222,7 @@
             </div>
             <form id="form-diario" class="modal-form" onsubmit="window.diaryView?.handleSubmit(event)">
                 <div class="form-group">
-                    <label>Data</label>
+                    <label for="diario-data">Data</label>
                     <input type="date" id="diario-data" required>
                 </div>
 
@@ -1230,17 +1230,17 @@
                     <h3>📚 Meu dia</h3>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Estudo — início</label>
+                            <label for="diario-estudo-inicio">Estudo — início</label>
                             <input type="time" id="diario-estudo-inicio">
                         </div>
                         <div class="form-group">
-                            <label>Estudo — fim</label>
+                            <label for="diario-estudo-fim">Estudo — fim</label>
                             <input type="time" id="diario-estudo-fim">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Energia do dia</label>
+                            <label for="diario-energia">Energia do dia</label>
                             <input type="hidden" id="diario-energia" value="media">
                             <div class="diario-pill-group" data-pill-target="diario-energia">
                                 <button type="button" class="diario-pill" data-val="baixa">🔴 Baixa</button>
@@ -1249,7 +1249,7 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Foco do dia</label>
+                            <label for="diario-foco">Foco do dia</label>
                             <input type="hidden" id="diario-foco" value="normal">
                             <div class="diario-pill-group" data-pill-target="diario-foco">
                                 <button type="button" class="diario-pill" data-val="ruim">🔴 Ruim</button>
@@ -1260,17 +1260,17 @@
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>
+                            <label for="diario-trabalhou">
                                 <input type="checkbox" id="diario-trabalhou"> Trabalhei hoje
                             </label>
                         </div>
                         <div class="form-group">
-                            <label>Duração do trabalho (min)</label>
+                            <label for="diario-trabalho-duracao">Duração do trabalho (min)</label>
                             <input type="number" id="diario-trabalho-duracao" min="0" value="0">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Observações do dia</label>
+                        <label for="diario-observacoes">Observações do dia</label>
                         <textarea id="diario-observacoes" rows="2" placeholder="Algo relevante sobre o dia..."></textarea>
                     </div>
                 </div>

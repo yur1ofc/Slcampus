@@ -9,7 +9,7 @@
 // navegador não reinstala o SW e o cache-first serve os arquivos antigos
 // para sempre (o STATIC_CACHE pré-cacheado na instalação nunca é atualizado
 // por conta própria — só a activate com nome de cache novo o substitui).
-const CACHE_VERSION = 'slc-v109-login-copy';
+const CACHE_VERSION = 'slc-v111-sri-cdn-cors';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -103,16 +103,18 @@ const STATIC_ASSETS = [
 ];
 
 // Firebase SDK vem da CDN (gstatic.com) — não existe cópia local no repo.
-// Como esses arquivos são carregados via <script src> cross-origin, o
-// navegador os pede em modo "no-cors", então a resposta chega "opaque"
-// (não dá pra checar o status). O SW cacheia essa resposta mesmo assim na
-// primeira visita online, e passa a servir do cache quando offline —
-// sem precisar de nenhum arquivo baixado manualmente.
+// Os <script> do index.html usam integrity (SRI) + crossorigin="anonymous",
+// então o navegador pede esses arquivos em modo CORS e só aceita respostas
+// "cors"/"basic" verificáveis — uma resposta "opaque" (no-cors) quebra o SRI
+// (net::ERR_FAILED). Por isso buscamos em modo "cors" e só cacheamos quando
+// a resposta é utilizável; no fetch, rede primeiro e cache só como fallback
+// offline (e nunca servimos do cache uma resposta opaque).
 const FIREBASE_CDN_ASSETS = [
   'https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js',
   'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js',
-  'https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js'
+  'https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js',
+  'https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check-compat.js'
 ];
 
 // Origens externas: busca sempre da rede, sem interceptar
@@ -162,8 +164,15 @@ self.addEventListener('install', event => {
       caches.open(STATIC_CACHE).then(cache =>
         Promise.all(
           FIREBASE_CDN_ASSETS.map(url =>
-            fetch(url, { mode: 'no-cors' })
-              .then(response => cache.put(url, response))
+            fetch(url, { mode: 'cors' })
+              .then(response => {
+                // Só cacheia resposta verificável (SRI exige tipo basic/cors,
+                // nunca opaque). Se falhar (offline na 1ª visita), segue sem cache.
+                if (response && response.ok && response.type !== 'opaque') {
+                  return cache.put(url, response);
+                }
+                return null;
+              })
               .catch(() => null)
           )
         )
@@ -195,21 +204,24 @@ self.addEventListener('fetch', event => {
   // Ignora requisições não-GET
   if (request.method !== 'GET') return;
 
-  // SDK do Firebase (CDN gstatic.com): cache first, com atualização em
-  // segundo plano. Garante que abrir o app offline (ou logo após instalar
-  // como PWA, antes de qualquer visita online) não trave esperando um
-  // arquivo que nunca vai chegar.
+  // SDK do Firebase (CDN gstatic.com): rede primeiro (SRI precisa de resposta
+  // verificável em modo CORS), cache só como fallback quando offline — e
+  // nunca servimos do cache uma resposta opaque, que quebraria o integrity.
   if (FIREBASE_CDN_ASSETS.includes(url)) {
     event.respondWith(
-      caches.match(url).then(cached => {
-        const fetchPromise = fetch(request, { mode: 'no-cors' })
-          .then(response => {
-            caches.open(STATIC_CACHE).then(cache => cache.put(url, response.clone()));
-            return response;
-          })
-          .catch(() => null);
-        return cached || fetchPromise;
-      })
+      fetch(request, { mode: 'cors' })
+        .then(response => {
+          if (response && response.ok && response.type !== 'opaque') {
+            const clone = response.clone();
+            caches.open(STATIC_CACHE).then(cache => cache.put(url, clone));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(url).then(cached =>
+            cached && cached.type !== 'opaque' ? cached : Response.error()
+          )
+        )
     );
     return;
   }

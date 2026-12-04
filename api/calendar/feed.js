@@ -281,6 +281,17 @@ module.exports = async function handler(req, res) {
 
     const doc = await resp.json();
     const feed = fsFields(doc.fields || {});
+
+    // Expiração do link público. Compatível com tokens antigos: documentos sem
+    // expiresAt continuam valendo (o front carimba expiresAt na próxima
+    // sincronização). Token expirado = 410, e o app de calendário mostra a msg.
+    if (feed.expiresAt) {
+      const exp = new Date(feed.expiresAt);
+      if (!isNaN(exp.getTime()) && exp.getTime() < Date.now()) {
+        return res.status(410).send('Esse link de calendário expirou. Gere um novo em Configurações → Calendário.');
+      }
+    }
+
     const ics = buildIcs(feed);
 
     res.setHeader('Content-Type', 'text/calendar; charset=utf-8');

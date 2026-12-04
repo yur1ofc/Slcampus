@@ -164,6 +164,10 @@
     return { exams, tasks, sessions, classSchedule, reviews, timezone };
   }
 
+  // O link público expira (renovação rolante: cada sincronização estende o
+  // prazo). Revogar = apagar o doc / gerar novo token (regenerateToken).
+  const FEED_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+
   async function publishNow() {
     if (!window.db || !window.auth?.currentUser) return false;
     const token = getSettings()?.calendarToken;
@@ -175,6 +179,7 @@
       await window.db.collection(FEED_COLLECTION).doc(token).set({
         uid: window.auth.currentUser.uid,
         updatedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + FEED_TTL_MS).toISOString(),
         ...snapshot
       });
       return true;

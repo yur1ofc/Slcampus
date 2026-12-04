@@ -381,6 +381,8 @@ ${[
   /* ── Init ───────────────────────────────────────────────────── */
   function init() {
     injectStyles();
+    // Expõe o renderer para o app.js usar como fallback nativo (caso o patch não tenha interceptado)
+    window.__slcRenderSituacaoAcademica = renderSituacaoAcademica;
     if (window.app) {
       patchApp(window.app);
     } else {

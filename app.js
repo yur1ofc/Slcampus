@@ -500,6 +500,8 @@ class StudyLifeControl {
             case 'grade-curricular': html = this.viewRenderer.renderGradeCurricular(); break;
             case 'cursos-extras': html = this.viewRenderer.renderCursosExtras(); break;
             case 'ajuda': html = window.renderHelpPage ? window.renderHelpPage() : '<p class="text-secondary">Ajuda indisponível.</p>'; break;
+            case 'diario': html = window.diaryView?.renderPage(this) || '<div class="card"><div class="card-body">Diário indisponível.</div></div>'; break;
+            case 'situacao-academica': html = window.__slcRenderSituacaoAcademica?.() || '<div class="card"><div class="card-body">Situação Acadêmica indisponível.</div></div>'; break;
             default: html = this.viewRenderer.renderDashboard();
         }
 
@@ -509,6 +511,9 @@ class StudyLifeControl {
     }
 
     setupViewEvents(view) {
+        if (view === 'diario') {
+            setTimeout(() => window.diaryView?.bindPageEvents(this), 30);
+        }
         if (view === 'sessoes') {
             document.getElementById('btn-nova-sessao')?.addEventListener('click', () => this.openModal('sessao'));
 

@@ -534,7 +534,7 @@ Regras:
         }
 
       } catch (err) {
-        setStatus(`<i class="fas fa-exclamation-circle"></i> ${err.message}`, 'error');
+        setStatus(`<i class="fas fa-exclamation-circle"></i> ${escapeHtml(err.message || 'Erro inesperado.')}`, 'error');
         btn.disabled = false;
         btn.innerHTML = `<i class="fas fa-magic"></i> Tentar novamente`;
         btn.style.background = '#1a73e8';

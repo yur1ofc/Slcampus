@@ -513,7 +513,7 @@ Quando encontrar esse formato:
                     showToast(`Grade horária atualizada: +${diff.added.length} novas, ${diff.updated.length} ajustadas${decision.removeIds.length ? `, ${decision.removeIds.length} removidas` : ''}.`, 'success');
                 }
             } catch (err) {
-                setStatus(`<i class="fas fa-exclamation-circle"></i> ${err.message}`, 'error');
+                setStatus(`<i class="fas fa-exclamation-circle"></i> ${escapeHtml(err.message || 'Erro inesperado.')}`, 'error');
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-magic"></i> Tentar novamente';
             }

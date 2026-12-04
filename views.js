@@ -1668,6 +1668,9 @@ class ViewRenderer {
                         <i class="fas fa-sync-alt"></i> Gerar novo link (revoga este)
                     </button>
                 </div>
+                <p style="font-size:.8rem;color:var(--text-secondary);margin:-10px 0 18px;">
+                    O link é pessoal e expira após 1 ano sem uso do app (renovado automaticamente a cada sincronização). Se vazar, clique em "Gerar novo link" para revogar na hora.
+                </p>
 
                 <details style="margin-bottom:8px;">
                     <summary style="cursor:pointer;font-weight:600;font-size:.9rem;">Como assinar no Google Agenda</summary>
