@@ -1406,7 +1406,10 @@
     <script defer src="semester-context.js"></script>
     <script defer src="semester-history-manager.js"></script>
     <script defer src="academic-intelligence.js"></script>
-    <script defer src="vercel-blob-client.js"></script>
+    <!-- vercel-blob-client.js sai daqui e entra no lazy loader abaixo:
+         só é usado em upload/download da biblioteca (via window.SLCBlob?.),
+         então não precisa pesar no parse inicial. Continua no STATIC_ASSETS
+         do service-worker para funcionar offline. -->
     <script defer src="resource-library.js"></script>
     <script defer src="account-security.js"></script>
     <script defer src="audit-fixes.js"></script>
@@ -1416,6 +1419,32 @@
 <script defer src="adaptive-learning-engine.js"></script>
 <script defer src="notification-ui.js"></script>
 <script defer src="telegram-integration.js"></script>
+<!-- Lazy loader: scripts pesados usados só em ações específicas são injetados
+     após o window.load (em idle) para não pesar no parse/execute inicial.
+     ficam no STATIC_ASSETS do service-worker.js, então continuam funcionando
+     offline depois de pré-cacheados. Só coloque aqui arquivos que NÃO dependem
+     de DOMContentLoaded/app-ready para inicializar (verifique antes de adicionar). -->
+<script>
+(function () {
+  var LAZY_SCRIPTS = ['vercel-blob-client.js'];
+  function loadLazy() {
+    LAZY_SCRIPTS.forEach(function (src) {
+      if (document.querySelector('script[src="' + src + '"]')) return;
+      var s = document.createElement('script');
+      s.src = src;
+      s.defer = true;
+      document.head.appendChild(s);
+    });
+  }
+  window.addEventListener('load', function () {
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(loadLazy, { timeout: 4000 });
+    } else {
+      setTimeout(loadLazy, 1500);
+    }
+  });
+})();
+</script>
 <!-- Aviso de cookies (item 3 / LGPD): só dados essenciais, sem rastreamento. Autocontido pra funcionar na landing e no app. -->
 <div id="cookie-notice" class="slc-cookie-notice" role="region" aria-label="Aviso de cookies" hidden>
     <div class="slc-cookie-text">
