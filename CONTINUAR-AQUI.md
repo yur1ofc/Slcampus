@@ -28,13 +28,24 @@
        site é para o Brasil todo: arquitetura com um conector por portal, SIGAA primeiro. Não inventar API.
 7. [ ] Redesign visual e organização do CSS (seção 6).
 
-## Achados da auditoria
-Só verificações automáticas rápidas até agora; a auditoria completa NÃO foi feita.
-- Sintaxe de todos os `.js`: ok. Scripts do `index.html` presentes no cache offline; sem ids repetidos no HTML.
-- Peso: `index.html` tem 80 tags `<script>` (inclui inline); os `.js` locais citados somam ~1,7 MB
-  sem compressão e `style.css` ~200 KB. Candidato a carregar sob demanda.
-- Vários arquivos envelopam `dbService` e `loadView` (`security.js`, `script.js`, `semester-context.js`):
-  frágil, mexer com cuidado.
+## Achados da auditoria (em andamento)
+Corrigido na branch (testado em Chromium 390px com Firebase FALSO):
+- Datas `AAAA-MM-DD` lidas como UTC: no Brasil ficavam 1 dia antes (`exam-study-popup.js`,
+  `dashboard-prioritario.js`, `ai-assistant.js`). Usar sempre `parseDateSafe`.
+- Aviso de prova empilhava sobre o tutorial e o aviso de cookies.
+
+A fazer (visto na tela, ainda não mexido):
+- Barra inferior é Início/Estudar/Foco/Mentor/Mais; o pedido quer Agenda e Atividades à mão.
+- Cabeçalho + seletor "Semestre em visualização" ocupam ~160px em toda tela.
+- Botão "Feedback" e o botão flutuante cobrem conteúdo no celular.
+- Tarefa sem data mostra "• até" solto.
+- Card "Primeiros passos" é branco no tema escuro.
+- Conferir se o `api/` (Telegram/cron) tem o mesmo erro de fuso.
+
+Ainda não testado: criar/editar/excluir itens, importação, IA, Telegram, desktop, cadastro.
+
+Como testar: Playwright (Python) + servidor local; interceptar os scripts do Firebase (gstatic) com um
+stub em memória, remover `integrity` do `index.html` servido e usar `timezone_id='America/Bahia'`.
 
 ## Limitações do ambiente da sessão anterior
 - Sem acesso à produção, ao Firebase ou às variáveis da Vercel.

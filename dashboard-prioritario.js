@@ -98,7 +98,7 @@
 
   function getDaysBetween(dateStr) {
     if (!dateStr) return Infinity;
-    const d = new Date(dateStr);
+    const d = parseDateSafe(dateStr);
     if (isNaN(d)) return Infinity;
     const now = new Date();
     now.setHours(0, 0, 0, 0);

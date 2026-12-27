@@ -1588,7 +1588,7 @@ ${report.monthly}`;
 
   function diasAte(dataStr) {
     if (!dataStr) return null;
-    const d = new Date(dataStr);
+    const d = parseDateSafe(dataStr);
     const hoje = new Date();
     const a = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
     const b = new Date(d.getFullYear(), d.getMonth(), d.getDate());

@@ -24,7 +24,7 @@
   }
 
   function diasAte(dataStr) {
-    const alvo = new Date(dataStr);
+    const alvo = parseDateSafe(dataStr);
     alvo.setHours(0, 0, 0, 0);
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
@@ -36,7 +36,7 @@
     return sessions.some(s => {
       if (s.materia !== materia) return false;
       const dias = Math.abs(diasAte(s.data));
-      return dias <= 1 || parseDateSafe(s.data) <= new Date(alvoData);
+      return dias <= 1 || parseDateSafe(s.data) <= parseDateSafe(alvoData);
     });
   }
 
@@ -93,7 +93,7 @@
   }
 
   function sugerirDataSessao(dataEvento) {
-    const alvo = new Date(dataEvento);
+    const alvo = parseDateSafe(dataEvento);
     alvo.setDate(alvo.getDate() - 1);
     let ehHoje = false;
     if (alvo < new Date()) { alvo.setTime(Date.now()); ehHoje = true; }
@@ -168,7 +168,15 @@
     const evento = encontrarProximoEvento(app);
     if (!evento) return;
     markShownToday();
-    setTimeout(() => showPopup(evento), 1800);
+    setTimeout(() => showWhenFree(evento), 1800);
+  }
+
+  // Não empilha em cima do tutorial nem do aviso de cookies: espera fecharem.
+  function showWhenFree(evento) {
+    const ocupado = window.SiteTutorial?.running || window.SiteTutorial?.pendingAutostart ||
+      document.body.classList.contains('slc-cookie-open');
+    if (ocupado) { setTimeout(() => showWhenFree(evento), 1000); return; }
+    showPopup(evento);
   }
 
   document.addEventListener('app-ready', maybeShow);
