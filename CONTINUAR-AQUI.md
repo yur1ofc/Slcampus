@@ -133,3 +133,4 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
   "Começar agora e completar depois" (só o passo "quem" obrigatório). Testado no perfil faculdade com
   Firebase falso. O dono confirmou que existe cron externo no cron-job.org.
 - A seguir: resto da auditoria (computador, acessibilidade, carregamento), depois SIGAA e visual.
+- 27/12 16:57: o dono mandou publicar; Mentor, lembretes e cadastro curto foram para a `main` (f269bc0, v133). Falta ele testar no site.
