@@ -17,8 +17,8 @@
       exclusivos do servidor. O dono confirmou que funciona.
 
 ## Próximos passos (ordem sugerida; um por vez, em fatias pequenas)
-1. [ ] "Limpar todos os dados" (`database.js` → `clearAllData`): usa `set` sem merge, o que
-       apaga campos do servidor e provavelmente é recusado pelas regras. Não testado.
+1. [x] (só na branch, falta o OK do dono) "Limpar todos os dados" preserva os campos do servidor.
+       Testado com banco simulado; NÃO testado no Firestore nem no navegador.
 2. [ ] Auditoria (seção 2 do pedido): anotar abaixo os achados por gravidade.
 3. [ ] Navegação mobile e dashboard de prioridades (seção 3).
 4. [ ] Lembretes pelo Telegram e central de notificações (seção 5), aproveitando o que existe.
@@ -28,7 +28,12 @@
 7. [ ] Redesign visual e organização do CSS (seção 6).
 
 ## Achados da auditoria
-(ainda não iniciada)
+Só verificações automáticas rápidas até agora; a auditoria completa NÃO foi feita.
+- Sintaxe de todos os `.js`: ok. Scripts do `index.html` presentes no cache offline; sem ids repetidos no HTML.
+- Peso: `index.html` tem 80 tags `<script>` (inclui inline); os `.js` locais citados somam ~1,7 MB
+  sem compressão e `style.css` ~200 KB. Candidato a carregar sob demanda.
+- Vários arquivos envelopam `dbService` e `loadView` (`security.js`, `script.js`, `semester-context.js`):
+  frágil, mexer com cuidado.
 
 ## Limitações do ambiente da sessão anterior
 - Sem acesso à produção, ao Firebase ou às variáveis da Vercel.

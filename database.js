@@ -336,7 +336,20 @@ const dbService = {
             if (window.showLoading) window.showLoading();
 
             const emptyData = DEFAULT_APP_DATA();
-            await db.collection('users').doc(user.uid).set(emptyData);
+            const ref = db.collection('users').doc(user.uid);
+            // Apaga tudo, menos os campos do servidor: eles voltam exatamente como
+            // estão no banco, senão o firestore.rules recusa a limpeza inteira.
+            await db.runTransaction(async tx => {
+                const current = (await tx.get(ref)).data() || {};
+                const next = { ...emptyData };
+                SERVER_ONLY_FIELDS.forEach(field => {
+                    delete next[field];
+                    if (field in current) next[field] = current[field];
+                });
+                tx.set(ref, next);
+            });
+            // Sem isto o backup local antigo voltaria numa abertura sem conexão.
+            saveLocalBackup(user.uid, emptyData);
             if (window.app) window.app.data = emptyData;
 
             if (window.updateSyncStatus) window.updateSyncStatus(true);
