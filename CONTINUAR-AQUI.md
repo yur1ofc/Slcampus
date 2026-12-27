@@ -84,3 +84,8 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 - APIs de PDF (`blob-*`) exigem login e validam o caminho do usuário.
 
 **Ainda não auditado:** regras do Firestore, acessibilidade, importação, IA, Telegram, desktop, cadastro.
+
+## Depois da publicação (27/12)
+- A branch foi publicada (PR #1). O dono testou login, conta nova e uso geral: ok.
+- Corrigido na branch, falta publicar: tarefas e provas salvam em segundo plano (`database.js`);
+  janelas no celular sem deslize lateral (`style.css`). Testado só com simulação, não no app real.

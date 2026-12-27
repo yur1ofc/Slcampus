@@ -105,6 +105,61 @@ function notifyDataSaved(fields = []) {
     }
 }
 
+// Tarefas e provas aparecem na tela na hora e são gravadas em segundo plano,
+// uma de cada vez. Se a gravação falhar, a mudança é desfeita e o app avisa.
+const COLECOES_RAPIDAS = ['tasks', 'exams'];
+let filaDeGravacao = Promise.resolve();
+let gravacoesPendentes = 0;
+const listasDoServidor = {};
+
+window.addEventListener('beforeunload', (e) => {
+    if (gravacoesPendentes > 0) { e.preventDefault(); e.returnValue = ''; }
+});
+
+function gravarEmSegundoPlano(user, collection, mudar, desfazer) {
+    const telaAtual = () => auth.currentUser?.uid === user.uid &&
+        window.app?._semesterContext?.type !== 'archived';
+
+    window.app.data[collection] = mudar(window.app.data[collection]);
+    saveLocalBackup(user.uid, window.app.data);
+    gravacoesPendentes++;
+
+    filaDeGravacao = filaDeGravacao.then(async () => {
+        try {
+            const ref = db.collection('users').doc(user.uid);
+            let gravada;
+            await db.runTransaction(async tx => {
+                const snap = await tx.get(ref);
+                const latest = Array.isArray(snap.data()?.[collection]) ? snap.data()[collection] : [];
+                gravada = mudar(latest);
+                tx.set(ref, { [collection]: gravada }, { merge: true });
+            });
+            listasDoServidor[collection] = gravada;
+            notifyDataSaved([collection]);
+        } catch (error) {
+            console.error(`[SLC] Erro ao gravar "${collection}":`, String(error?.code), String(error?.message));
+            window.updateSyncStatus?.(false);
+            if (telaAtual()) {
+                window.app.data[collection] = desfazer(window.app.data[collection]);
+                saveLocalBackup(user.uid, window.app.data);
+                window.app.loadView?.(window.app.currentView);
+                window.showToast?.('Não foi possível salvar. A mudança foi desfeita.', 'error');
+            }
+        } finally {
+            gravacoesPendentes--;
+            // Com a fila vazia, adota o que veio do servidor (inclui o Telegram).
+            if (gravacoesPendentes === 0) {
+                Object.keys(listasDoServidor).forEach(nome => {
+                    if (telaAtual()) window.app.data[nome] = listasDoServidor[nome];
+                    delete listasDoServidor[nome];
+                });
+                if (telaAtual()) saveLocalBackup(user.uid, window.app.data);
+            }
+        }
+    });
+    return true;
+}
+
 const dbService = {
     async loadUserData(userId) {
         try {
@@ -242,6 +297,11 @@ const dbService = {
             window.app.data[collection] = next;
             return this.saveData(collection, next);
         }
+        if (COLECOES_RAPIDAS.includes(collection) && item?.id) {
+            return gravarEmSegundoPlano(user, collection,
+                list => list.some(x => x?.id === item.id) ? list : [...list, item],
+                list => list.filter(x => x?.id !== item.id));
+        }
         try {
             const ref = db.collection('users').doc(user.uid);
             await db.runTransaction(async tx => {
@@ -275,6 +335,14 @@ const dbService = {
             window.app.data[collection] = next;
             return this.saveData(collection, next);
         }
+        if (COLECOES_RAPIDAS.includes(collection)) {
+            const antes = window.app.data[collection].find(i => i?.id === id);
+            if (!antes) return false;
+            const anterior = { ...antes };
+            return gravarEmSegundoPlano(user, collection,
+                list => list.map(i => i?.id === id ? { ...i, ...updates } : i),
+                list => list.map(i => i?.id === id ? anterior : i));
+        }
         try {
             const ref = db.collection('users').doc(user.uid);
             await db.runTransaction(async tx => {
@@ -306,6 +374,12 @@ const dbService = {
             const next = window.app.data[collection].filter(i => i?.id !== id);
             window.app.data[collection] = next;
             return this.saveData(collection, next);
+        }
+        if (COLECOES_RAPIDAS.includes(collection)) {
+            const anterior = window.app.data[collection].find(i => i?.id === id);
+            return gravarEmSegundoPlano(user, collection,
+                list => list.filter(i => i?.id !== id),
+                list => !anterior || list.some(i => i?.id === id) ? list : [...list, anterior]);
         }
         try {
             const ref = db.collection('users').doc(user.uid);

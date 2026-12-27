@@ -7226,3 +7226,12 @@ body.slc-cookie-open .login-container {
 .dashboard-header .slc-prazos{flex:0 0 100%;width:100%;margin-top:12px;text-align:left}
 .slc-prazos li{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .slc-prazos li small{display:block}
+
+/* Janelas no celular: tudo cabe na largura, sem arrastar para os lados. */
+@media (max-width: 768px) {
+    .modal-content { overflow-x: hidden; touch-action: pan-y; }
+    .modal-content * { min-width: 0; max-width: 100%; }
+    .modal-content .form-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .modal-content input:not([type="checkbox"]):not([type="radio"]), .modal-content select, .modal-content textarea { width: 100%; box-sizing: border-box; font-size: 16px; }
+    .modal-content input[type="date"], .modal-content input[type="time"], .modal-content input[type="datetime-local"] { -webkit-appearance: none; appearance: none; display: block; }
+}
