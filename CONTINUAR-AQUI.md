@@ -47,7 +47,7 @@ Corrigido na branch (testado em Chromium 390px com Firebase FALSO):
 A fazer (visto na tela, ainda não mexido):
 - (feito) Barra inferior agora é Início/Agenda/Atividades/Mentor/Mais; Estudar e Foco em Mais.
   Falta o dono aprovar.
-- O botão flutuante "+" ainda cobre um pouco do conteúdo no celular.
+- (feito; testado só o trecho isolado, não no app) O "+" some ao rolar para baixo e volta ao rolar para cima.
 - (feito, não testado no navegador) Tarefa sem data não mostra mais "• até" solto.
 - (feito, não testado no navegador) Card "Primeiros passos" agora segue o tema.
 - (conferido por leitura) `telegram-webhook.js` usa America/Sao_Paulo; não achei o erro de fuso ali.
