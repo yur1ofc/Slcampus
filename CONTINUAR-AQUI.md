@@ -129,3 +129,7 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
   leva a data e o link no Telegram. Testado chamando `findDueReminders` com dados falsos; NÃO testado
   com envio real. Perguntar se existe cron externo (cron-job.org) além do diário da Vercel.
 - Depois: controle por tipo/matéria e resumo semanal; cadastro inicial mais curto.
+- (branch `cadastro-curto`, v133, inclui Mentor e lembretes; falta o OK do dono) Cadastro: botão
+  "Começar agora e completar depois" (só o passo "quem" obrigatório). Testado no perfil faculdade com
+  Firebase falso. O dono confirmou que existe cron externo no cron-job.org.
+- A seguir: resto da auditoria (computador, acessibilidade, carregamento), depois SIGAA e visual.

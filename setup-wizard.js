@@ -1140,6 +1140,7 @@ Regras:
     <div class="wiz-footer-info">
       <button class="wiz-btn-back" id="wiz-btn-back">← Voltar</button>
       ${kind === 'grade' ? `<span class="wiz-skip" id="wiz-skip-step">Pular esta etapa</span>` : ''}
+      ${step < totalSteps ? `<button type="button" class="wiz-skip" id="wiz-btn-quick" style="background:none;border:0;padding:8px 0;font:inherit;text-decoration:underline;">Começar agora e completar depois</button>` : ''}
     </div>
     <div class="wiz-footer-btns">
       ${step < totalSteps
@@ -1493,6 +1494,13 @@ Regras:
     // Navegação
     q('#wiz-btn-next')?.addEventListener('click', async () => { const btn = q('#wiz-btn-next'); if (!btn || btn.disabled) return; btn.disabled = true; try { await goNext(); } finally { btn.disabled = false; } });
     q('#wiz-btn-finish')?.addEventListener('click', () => finishSetup());
+    // Atalho: só o essencial (passo "quem") é obrigatório; o resto se completa no app.
+    q('#wiz-btn-quick')?.addEventListener('click', e => {
+      if (kindOfStep(wizardState.step) === 'quem' && !validateStepQuem()) return;
+      e.currentTarget.disabled = true;
+      e.currentTarget.textContent = 'Salvando...';
+      finishSetup(true);
+    });
     q('#wiz-btn-back')?.addEventListener('click', () => goBack());
     q('#wiz-skip-step')?.addEventListener('click', async () => {
       const { title, body } = confirmationContentFor(wizardState.step);
@@ -1804,6 +1812,7 @@ Regras:
     field?.appendChild(error);
     input.setAttribute('aria-invalid', 'true');
     input.focus();
+    input.addEventListener('input', () => { error.remove(); input.removeAttribute('aria-invalid'); }, { once: true });
   }
 
   function validateStepQuem() {
@@ -1898,9 +1907,9 @@ Regras:
   }
 
   /* ─── Finalizar setup ─────────────────────────────────────── */
-  async function finishSetup() {
+  async function finishSetup(quick = false) {
     const lastStep = getTotalSteps();
-    if (stepNeedsConfirmation(lastStep)) {
+    if (!quick && stepNeedsConfirmation(lastStep)) {
       const { title, body } = confirmationContentFor(lastStep);
       const proceed = await confirmProceed(title, body, 'Iniciar mesmo assim');
       if (!proceed) return;
@@ -2045,6 +2054,8 @@ Regras:
       console.error('[setup-wizard] Erro ao finalizar:', err);
       if (window.showToast) window.showToast('Erro ao salvar. Tente novamente.', 'error');
       if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-rocket"></i> Iniciar Jornada'; }
+      const quickBtn = q('#wiz-btn-quick');
+      if (quickBtn) { quickBtn.disabled = false; quickBtn.textContent = 'Começar agora e completar depois'; }
     }
   }
 
