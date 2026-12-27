@@ -111,3 +111,5 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
   de IA a mais da cota diária para identificar. Testado com IA e importadores SIMULADOS.
 - Falta: encurtar o assistente de cadastro (`setup-wizard.js`) e ler calendário/plano de ensino.
 - O dono envia os arquivos pelo site do GitHub direto na `main` (publica na hora).
+- Corrigido: botões brancos com texto branco em temas de destaque claro (usar `--btn-text` sobre `--accent-*`).
+- Verificar: a prévia do histórico chama 2026.2 de 4º semestre, mas o app está no 5º. Perguntado ao dono.

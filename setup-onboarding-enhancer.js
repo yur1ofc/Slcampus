@@ -189,7 +189,7 @@
       #setup-screen .form-actions .btn-primary{
         min-width:220px;
         background:var(--accent-primary);
-        color:#fff;
+        color:var(--btn-text,#fff);
         box-shadow:none;
       }
       @media (max-width: 980px){

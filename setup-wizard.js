@@ -197,7 +197,7 @@
 .wiz-day-btn.active {
   background: var(--accent-primary);
   border-color: var(--accent-primary);
-  color: #fff;
+  color: var(--btn-text,#fff);
 }
 
 /* ── Import section ── */
@@ -256,7 +256,7 @@
   width: 26px; height: 26px;
   border-radius: 50%;
   background: var(--accent-primary);
-  color: #fff;
+  color: var(--btn-text,#fff);
   font-size: .82rem;
   font-weight: 800;
   display: flex; align-items: center; justify-content: center;
@@ -271,7 +271,7 @@
   gap: 8px;
   padding: 10px 16px;
   background: var(--accent-primary);
-  color: #fff;
+  color: var(--btn-text,#fff);
   border: none;
   border-radius: var(--radius-sm);
   font-weight: 700;
@@ -508,7 +508,7 @@
   background: var(--accent-primary);
   border: none;
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: var(--btn-text,#fff);
   font-weight: 700;
   font-size: .9rem;
   cursor: pointer;
@@ -782,7 +782,7 @@ Regras:
   <button id="wiz-auto-ia-import" type="button" style="
     width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
     padding:16px;border-radius:var(--radius-md);border:none;
-    background:var(--accent-primary);color:#fff;cursor:pointer;
+    background:var(--accent-primary);color:var(--btn-text,#fff);cursor:pointer;
     font-size:14.5px;font-weight:600;font-family:inherit;margin:16px 0 8px;
     box-shadow:none;
   ">
@@ -1710,7 +1710,7 @@ Regras:
           <div style="padding:1.2rem 1.3rem;font-size:.85rem;line-height:1.55;color:var(--text-secondary,#475569);">${bodyHtml}</div>
           <div style="padding:0 1.3rem 1.2rem;display:flex;gap:.6rem;justify-content:flex-end;">
             <button id="wiz-confirm-back" style="padding:.55rem 1rem;border-radius:8px;border:1px solid var(--border,#e2e8f0);background:transparent;color:inherit;cursor:pointer;font-size:.83rem;">Voltar e preencher</button>
-            <button id="wiz-confirm-go" style="padding:.55rem 1.1rem;border-radius:8px;border:none;background:var(--accent-primary);color:#fff;cursor:pointer;font-size:.83rem;font-weight:600;">${esc(confirmLabel || 'Continuar mesmo assim')}</button>
+            <button id="wiz-confirm-go" style="padding:.55rem 1.1rem;border-radius:8px;border:none;background:var(--accent-primary);color:var(--btn-text,#fff);cursor:pointer;font-size:.83rem;font-weight:600;">${esc(confirmLabel || 'Continuar mesmo assim')}</button>
           </div>
         </div>`;
       document.body.appendChild(wrap);

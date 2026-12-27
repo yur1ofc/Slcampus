@@ -458,7 +458,7 @@
     btn.style.cssText = `
       position:fixed;bottom:20px;right:20px;z-index:997;
       width:44px;height:44px;border-radius:50%;
-      background:var(--accent-primary);color:#fff;border:none;
+      background:var(--accent-primary);color:var(--btn-text,#fff);border:none;
       font-size:18px;cursor:pointer;
       box-shadow:0 8px 24px rgba(59,130,246,.4);
       display:flex;align-items:center;justify-content:center;
@@ -510,7 +510,7 @@
         ">${item.label}</span>
         <button style="
           width:40px;height:40px;border-radius:50%;background:${item.color};
-          color:#fff;border:none;cursor:pointer;font-size:15px;
+          color:${item.color.includes('accent') ? 'var(--btn-text,#fff)' : '#fff'};border:none;cursor:pointer;font-size:15px;
           display:flex;align-items:center;justify-content:center;
           box-shadow:0 4px 12px rgba(0,0,0,.25);transition:transform .15s;
         " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform=''">
