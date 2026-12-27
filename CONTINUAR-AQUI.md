@@ -115,3 +115,5 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 - Histórico: opção "Já terminei o período" (marcada sozinha se o período é anterior ao semestre do perfil).
 - Corrigido: importar período encerrado atualiza a grade (aprovadas concluídas, sem "cursando"
   antigo); vão preto na grade vinha da animação de entrada em blocos altos (`scroll-motion.js`).
+- Matérias a mais vieram da primeira confirmação do histórico (versão antiga); o dono precisa
+  confirmar de novo na v129+. Mentor no iPad e indicador de carregamento corrigidos (v130).

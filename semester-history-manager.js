@@ -461,6 +461,7 @@ REGRAS CRÍTICAS:
             return !!grupo && semestre > 0 && grupo.numero < semestre;
         };
         const status=html=>overlay.querySelector('#sigaa-ai-status').innerHTML=html;
+        const carregando = texto => `<div role="status" style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:12px;"><i class="fas fa-spinner fa-spin" style="font-size:22px;color:#3b82f6" aria-hidden="true"></i><strong>${texto}</strong></div>`;
         const prepare = result => {
             groups = aiResultToGroups(app, result);
             currentPeriod = String(result?.periodoAtualDetectado || '').trim();
@@ -475,10 +476,10 @@ REGRAS CRÍTICAS:
         overlay.querySelector('#sigaa-file').onchange=e=>{overlay.querySelector('#sigaa-ai-analyze').disabled=!e.target.files?.[0];};
         overlay.querySelector('#sigaa-ai-analyze').onclick=async()=>{
             const file=overlay.querySelector('#sigaa-file').files?.[0]; if(!file)return;
-            overlay.querySelector('#sigaa-ai-analyze').disabled=true; status('<div class="hist-note">Analisando o histórico com IA… isso pode levar alguns segundos.</div>');
+            overlay.querySelector('#sigaa-ai-analyze').disabled=true; status(carregando('Lendo seu histórico… pode levar até um minuto. Não feche esta janela.'));
             try {
                 if (!window.GradeIAImport?.analyzeFile) throw new Error('Módulo de IA não carregado. Recarregue a página.');
-                const result=await window.GradeIAImport.analyzeFile(file,HISTORY_AI_PROMPT,()=>status('<div class="hist-note">Analisando com IA. Se o primeiro modelo estiver indisponível, o servidor tentará automaticamente um segundo modelo.</div>'));
+                const result=await window.GradeIAImport.analyzeFile(file,HISTORY_AI_PROMPT,()=>status(carregando('Está demorando mais que o normal. Tentando de novo…')));
                 prepare(result); status('<div class="hist-note" style="border-color:rgba(34,197,94,.3);color:#86efac">Análise concluída. Confira a prévia antes de confirmar.</div>');
             } catch(err) { status(`<div class="hist-note" style="color:#fca5a5">${esc(err.message || 'Falha ao analisar o PDF.')}</div>`); }
             overlay.querySelector('#sigaa-ai-analyze').disabled=false;

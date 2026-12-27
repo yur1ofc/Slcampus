@@ -7252,3 +7252,12 @@ body.slc-cookie-open .login-container {
     .modal .modal-content { width: calc(100% - 24px) !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
     .modal .modal-content input[type="date"], .modal .modal-content input[type="time"], .modal .modal-content input[type="datetime-local"] { min-height: 48px; }
 }
+
+/* Mentor IA em telas baixas (iPad deitado): o chat encolhe para o campo de digitar caber. */
+@media (min-width: 981px) {
+    body[data-view="mentor-ia"] .main-content { height: 100dvh; }
+    body[data-view="mentor-ia"] .mentor-ia-container { grid-template-rows: minmax(0, 1fr); }
+    body[data-view="mentor-ia"] .chat-container { min-height: 0; }
+    body[data-view="mentor-ia"] .chat-messages { min-height: 0; }
+    body[data-view="mentor-ia"] .sugestoes-container { min-height: 0; }
+}
