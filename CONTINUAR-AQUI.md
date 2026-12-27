@@ -34,15 +34,22 @@ Corrigido na branch (testado em Chromium 390px com Firebase FALSO):
   `dashboard-prioritario.js`, `ai-assistant.js`). Usar sempre `parseDateSafe`.
 - Aviso de prova empilhava sobre o tutorial e o aviso de cookies.
 
+- Tutorial no celular abria SEM TEXTO (barra inferior escondida por `modal-scroll-fix.js`); e o
+  aviso de cookies cobria a barra durante o tutorial.
+
 A fazer (visto na tela, ainda não mexido):
-- Barra inferior é Início/Estudar/Foco/Mentor/Mais; o pedido quer Agenda e Atividades à mão.
+- (feito) Barra inferior agora é Início/Agenda/Atividades/Mentor/Mais; Estudar e Foco em Mais.
+  Falta o dono aprovar.
 - Cabeçalho + seletor "Semestre em visualização" ocupam ~160px em toda tela.
 - Botão "Feedback" e o botão flutuante cobrem conteúdo no celular.
 - Tarefa sem data mostra "• até" solto.
 - Card "Primeiros passos" é branco no tema escuro.
 - Conferir se o `api/` (Telegram/cron) tem o mesmo erro de fuso.
 
-Ainda não testado: criar/editar/excluir itens, importação, IA, Telegram, desktop, cadastro.
+Testado no navegador falso: criar tarefa e prova; editar, concluir e excluir tarefa (ok).
+Lembretes do `api/send-reminders.js` já usam fuso de Brasília (-03:00 fixo; Acre/Amazonas diferem).
+
+Ainda não testado: importação, IA, Telegram, desktop, cadastro.
 
 Como testar: Playwright (Python) + servidor local; interceptar os scripts do Firebase (gstatic) com um
 stub em memória, remover `integrity` do `index.html` servido e usar `timezone_id='America/Bahia'`.

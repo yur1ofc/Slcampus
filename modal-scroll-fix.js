@@ -36,7 +36,7 @@
     'body.slc-modal-open .slc-telegram-modal,body.slc-modal-open .slc-overlay,body.slc-modal-open .exam-popup-overlay,' +
     'body.slc-modal-open .modal,body.slc-modal-open [role="dialog"][aria-modal="true"]{z-index:2147483500;}' +
     // e a barra inferior sai da frente (volta sozinha ao fechar)
-    'body.slc-modal-open #slc-product-bottom-nav,body.slc-modal-open #slc-bottom-nav,body.slc-modal-open #slc-quick-add-btn{' +
+    'body.slc-modal-open:not(.slc-tutorial-open) #slc-product-bottom-nav,body.slc-modal-open #slc-bottom-nav,body.slc-modal-open #slc-quick-add-btn{' +
       'opacity:0!important;pointer-events:none!important;transform:translateY(100%)!important;}' +
     // trava a página de fundo (técnica que funciona no Safari do iPhone)
     'html.slc-scroll-locked{overflow:hidden!important;overscroll-behavior:none;}' +

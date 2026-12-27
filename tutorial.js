@@ -62,9 +62,9 @@
   // Computador (PC, notebook e iPad/Safari): usa somente a navegação lateral.
   const MOBILE_STEPS = [
     { id:'home', title:'Seu Início', text:'Aqui fica a visão rápida do que merece atenção. O conteúdo se adapta ao seu perfil: faculdade, concurso, escola ou curso/estudo livre.', target:'home' },
-    { id:'study', title:'Área Estudar', text:'Na barra inferior você encontra a área Estudar. É onde o planejamento vira sessão de estudo.', target:'study' },
+    { id:'study', title:'Agenda', text:'Na barra inferior, a Agenda mostra suas provas, trabalhos e compromissos no calendário.', target:'study' },
     { id:'mentor', title:'Mentor IA', text:'Use perguntas naturais. O Mentor cruza seus dados atuais, aprendizagem, prazos e histórico para responder dentro do seu contexto.', target:'mentor' },
-    { id:'focus', title:'Modo Foco', text:'Quando você realmente vai estudar, comece uma sessão. Ao terminar, registre o resultado para alimentar a aprendizagem do sistema.', target:'focus' },
+    { id:'focus', title:'Atividades', text:'Aqui você cria e conclui suas tarefas. Estudar e Modo Foco ficam no botão Mais.', target:'focus' },
     { id:'notifications', title:'Notificações', text:'O sino reúne alertas. As notificações inteligentes também respeitam seus horários ocupados e procuram janelas em que você ainda consegue agir.', target:'notifications' },
     { id:'more', title:'Mais funções', text:'A barra inferior concentra os atalhos principais e o botão Mais abre o restante das funções do SLCampus.', target:'more' },
     { id:'learning', title:'Aprendizagem', text:'Mapa, revisões e evidências ajudam o sistema a entender não só quanto você estudou, mas onde ainda precisa recuperar conhecimento.', target:'learning' },
@@ -144,9 +144,9 @@
     const mobile = deviceKind() === 'mobile';
     const selectors = {
       home: mobile ? '#slc-product-bottom-nav [data-v="dashboard"]' : '#sidebar-nav .nav-item[data-view="dashboard"]',
-      study: mobile ? '#slc-product-bottom-nav [data-v="estudar"]' : '#sidebar-nav .nav-item[data-view="estudar"]',
+      study: mobile ? '#slc-product-bottom-nav [data-v="calendario"]' : '#sidebar-nav .nav-item[data-view="estudar"]',
       mentor: mobile ? '#slc-product-bottom-nav [data-v="mentor-ia"]' : '#sidebar-nav .nav-item[data-view="mentor-ia"]',
-      focus: mobile ? '#slc-product-bottom-nav [data-v="foco"]' : '#sidebar-nav .nav-item[data-view="foco"]',
+      focus: mobile ? '#slc-product-bottom-nav [data-v="tarefas"]' : '#sidebar-nav .nav-item[data-view="foco"]',
       notifications: '[data-tutorial="notification-button"], #notification-badge, #notification-button',
       more: mobile ? '#slc-product-bottom-nav [data-v="__more"]' : null,
       learning: mobile ? '#slc-mobile-more [data-mobile-more-view="mapa-aprendizado"]' : '#sidebar-nav .nav-item[data-view="mapa-aprendizado"]',

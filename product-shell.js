@@ -177,7 +177,7 @@
       ['tarefas','fa-check-square','Tarefas'],['provas','fa-graduation-cap','Provas e trabalhos'],['calendario','fa-calendar-alt','Calendário'],['grade-horaria','fa-calendar-week','Grade Horária']
     ]},
     { label:'Aprender', items:[
-      ['materias','fa-book','Matérias'],['sessoes','fa-clock','Sessões de estudo'],['biblioteca','fa-layer-group','Biblioteca'],['mapa-aprendizado','fa-map','Mapa de aprendizado'],['foco','fa-bullseye','Modo Foco']
+      ['materias','fa-book','Matérias'],['estudar','fa-compass','Estudar'],['sessoes','fa-clock','Sessões de estudo'],['biblioteca','fa-layer-group','Biblioteca'],['mapa-aprendizado','fa-map','Mapa de aprendizado'],['foco','fa-bullseye','Modo Foco']
     ]},
     { label:'Acompanhar', items:[
       ['diario','fa-book-open','Diário'],['estatisticas','fa-chart-line','Estatísticas'],['grade-curricular','fa-sitemap','Grade curricular'],['previsao-notas','fa-chart-line','Notas e previsão'],['situacao-academica','fa-heartbeat','Situação acadêmica']
@@ -234,7 +234,7 @@
       b=document.createElement('nav');
       b.id='slc-product-bottom-nav';
       b.setAttribute('aria-label','Navegação principal');
-      b.innerHTML=`<button type="button" data-v="dashboard" aria-label="Início"><i class="fas fa-house"></i><span>Início</span></button><button type="button" data-v="estudar" aria-label="Estudar"><i class="fas fa-compass"></i><span>Estudar</span></button><button type="button" class="primary" data-v="foco" aria-label="Modo Foco"><i class="fas fa-play"></i><span>Foco</span></button><button type="button" data-v="mentor-ia" aria-label="Mentor IA"><i class="fas fa-robot"></i><span>Mentor</span></button><button type="button" data-v="__more" aria-label="Mais funções"><i class="fas fa-th-large"></i><span>Mais</span></button>`;
+      b.innerHTML=`<button type="button" data-v="dashboard" aria-label="Início"><i class="fas fa-house"></i><span>Início</span></button><button type="button" data-v="calendario" aria-label="Agenda"><i class="fas fa-calendar-alt"></i><span>Agenda</span></button><button type="button" data-v="tarefas" aria-label="Atividades"><i class="fas fa-check-square"></i><span>Atividades</span></button><button type="button" data-v="mentor-ia" aria-label="Mentor"><i class="fas fa-robot"></i><span>Mentor</span></button><button type="button" data-v="__more" aria-label="Mais funções"><i class="fas fa-th-large"></i><span>Mais</span></button>`;
       document.body.appendChild(b);
       b.querySelectorAll('button[data-v]').forEach(x=>{
         const go=(e)=>{
