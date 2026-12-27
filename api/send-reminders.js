@@ -45,6 +45,7 @@ const Avail = require('./_lib/study-availability');
 const { isValidTelegramChatId, isValidPushSubscription } = require('./_lib/notification-validation');
 
 const DEDUPE_LIMIT = 500;
+const SITE_URL = 'https://slcampus.vercel.app';
 const SCHEDULER_LEASE_MS = 110000; // ~1m50s: evita execuções sobrepostas de cron externo a cada 1 min.
 
 function schedulerRef(db) {
@@ -375,14 +376,21 @@ function findDueReminders(data, now) {
   const prefs = data?.settings?.studyReminders || {};
   const already = new Set(data.sentReminders || []);
   const due = [];
-  const freeForAction=freeWindowNow(data,now,20);
   const scopedExams=(data.exams||[]).filter(e=>isCurrentSubject(data,e?.materia));
   const scopedTasks=(data.tasks||[]).filter(t=>isCurrentSubject(data,t?.materia));
-  // Alertas acadêmicos que exigem uma ação só saem quando existe uma janela
-  // real para agir. Assim o cron não vira uma máquina de cobranças durante aula.
-  if(freeForAction){
-    scopedExams.forEach(e => { if(e.concluida)return; const ms=dateOnlyToMs(e.data); if(ms==null)return; const corpo=`${e.titulo}${e.materia?` — ${e.materia}`:''}`; checkpointsDevidos(ms,'exam',e.id,'📝 Prova/trabalho',corpo,now,already).forEach(x=>due.push({...x,actionableStudy:true,freeMinutes:freeForAction.remaining})); });
-    scopedTasks.forEach(t => { if(t.concluida)return; const ms=dateOnlyToMs(t.dataLimite); if(ms==null)return; const corpo=`${t.titulo}${t.materia?` — ${t.materia}`:''}`; checkpointsDevidos(ms,'task',t.id,'✅ Tarefa',corpo,now,already).forEach(x=>due.push({...x,actionableStudy:true,freeMinutes:freeForAction.remaining})); });
+  // Prazo de prova e tarefa é informação, não convite para estudar: sai mesmo
+  // com o aluno em aula. O agendador da Vercel roda só uma vez por dia (9h), e
+  // exigir um intervalo livre fazia o aviso se perder para quem tem aula nesse
+  // horário. Só se respeita o sono; a execução das 9h vale sempre.
+  const agora=localParts(now), minuto=agora.hour*60+agora.minute, sono=Avail.quietBounds(data);
+  if(agora.hour===9 || (minuto>=sono.wake && minuto<sono.sleep)){
+    const prazo=(item,dataItem,prefixo,tipo)=>{
+      if(item.concluida)return; const ms=dateOnlyToMs(dataItem); if(ms==null)return;
+      const corpo=`${item.titulo}${item.materia?` — ${item.materia}`:''}\nData: ${formatDateBR(dataItem)}`;
+      checkpointsDevidos(ms,prefixo,item.id,tipo,corpo,now,already).forEach(x=>due.push({...x,actionableStudy:true,deadline:true}));
+    };
+    scopedExams.forEach(e=>prazo(e,e.data,'exam','📝 Prova/trabalho'));
+    scopedTasks.forEach(t=>prazo(t,t.dataLimite,'task','✅ Tarefa'));
   }
 
   // Sessões agendadas continuam usando o horário configurado; são compromissos
@@ -556,7 +564,7 @@ module.exports = async function handler(req, res) {
                 [{ text: '✅ Posso estudar agora', callback_data: `av:${qid}:yes` }],
                 [{ text: '⏰ Daqui a 30 min', callback_data: `av:${qid}:later` }, { text: '❌ Não posso', callback_data: `av:${qid}:no` }]
               ]);
-            } else await sendTelegram(telegram.chatId, `SLCampus\n${item.title}\n${item.body}`);
+            } else await sendTelegram(telegram.chatId, `SLCampus\n${item.title}\n${item.body}${item.deadline ? `\n\nAbrir: ${SITE_URL}` : ''}`);
             summary.telegramSent = (summary.telegramSent || 0) + 1;
             sentTelegram.add(item.key);
             if (item.focusPush) focusTelegramSent = true;

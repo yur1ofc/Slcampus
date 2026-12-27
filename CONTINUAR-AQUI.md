@@ -124,3 +124,8 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
   (`utils.js`): chat do Mentor, chat flutuante, "o que fazer agora" e histórico. Histórico do Mentor
   aparecia em ordem invertida; corrigido. Testado em Chromium 390px com resposta simulada.
 - A branch `melhorias-reformulacao` ficou para trás da `main`; partir sempre de `origin/main`.
+- (branch `lembretes-telegram`, inclui o ajuste do Mentor; falta o OK do dono) Aviso de prova/tarefa
+  era descartado se o aluno estivesse em aula na única execução diária (9h). Agora só respeita o sono,
+  leva a data e o link no Telegram. Testado chamando `findDueReminders` com dados falsos; NÃO testado
+  com envio real. Perguntar se existe cron externo (cron-job.org) além do diário da Vercel.
+- Depois: controle por tipo/matéria e resumo semanal; cadastro inicial mais curto.
