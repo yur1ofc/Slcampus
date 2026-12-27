@@ -370,6 +370,29 @@ REGRAS CRÍTICAS:
         return { added:false, updated:true };
     }
 
+    // Leva o resultado mais recente de cada disciplina para a grade curricular.
+    // Aprovada vale para sempre; o que não foi aprovado deixa de constar como "cursando".
+    async function atualizarGradePeloHistorico(app, grupos) {
+        const curriculum = Array.isArray(app.data.curriculum) ? app.data.curriculum : [];
+        const subjects = Array.isArray(app.data.subjects) ? app.data.subjects : [];
+        const resultados = new Map();
+        grupos.forEach(g => g.subjects.forEach(s => {
+            const item = matchCatalogSubject(app, s);
+            const nome = slug(item?.nome || s.nome);
+            if (resultados.get(nome) !== 'concluida') resultados.set(nome, s.status);
+        }));
+        curriculum.forEach(item => {
+            const status = resultados.get(slug(item.nome));
+            if (!status) return;
+            if (status === 'concluida') item.status = 'concluida';
+            else if (item.status === 'cursando') item.status = 'nao-cursada';
+        });
+        app.data.curriculum = curriculum;
+        app.data.subjects = subjects.filter(s => !resultados.has(slug(s.nome)));
+        await window.dbService?.saveData?.('curriculum', app.data.curriculum);
+        await window.dbService?.saveData?.('subjects', app.data.subjects);
+    }
+
     async function syncCurrentGroup(app, group) {
         if (!group) return { subjects:0 };
         const current = Array.isArray(app.data.subjects) ? app.data.subjects : [];
@@ -477,6 +500,8 @@ REGRAS CRÍTICAS:
             groups.filter(g=>!currentGroup || g.periodo!==currentGroup.periodo).forEach(g=>{const r=mergeArchiveByPeriod(app,g);if(r.added)added++;if(r.updated)updated++;});
             const archives=getArchives(app); archives.sort((a,b)=>(num(a.numero,999)-num(b.numero,999))||String(a.periodo).localeCompare(String(b.periodo)));
             const ok=await window.dbService?.saveData?.('archivedSemesters',archives); if(!ok){status('<div class="hist-note" style="color:#fca5a5">Falha ao salvar o histórico. Nenhuma confirmação final foi concluída.</div>');return;}
+            // Só com o período encerrado: aí nenhuma dessas matérias está em curso.
+            if(terminado) { await atualizarGradePeloHistorico(app, groups); app.populateSubjectSelects?.(); app.loadView?.(app.currentView); }
             const missingCurrent = !currentSem && currentGroup;
             if(missingCurrent) showToast?.(`Histórico importado. ${currentGroup.periodo} foi detectado como atual, mas o SLC não criou o semestre atual automaticamente. Configure-o no perfil para sincronizar.`, 'warning');
             else showToast?.(`${added} período(s) adicionados, ${updated} atualizado(s)${currentSync?` e ${currentSync} matéria(s) sincronizada(s) no semestre atual`:''}.`, 'success');

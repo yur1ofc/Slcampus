@@ -113,3 +113,5 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 - O dono envia os arquivos pelo site do GitHub direto na `main` (publica na hora).
 - Corrigido: botões brancos com texto branco em temas de destaque claro (usar `--btn-text` sobre `--accent-*`).
 - Histórico: opção "Já terminei o período" (marcada sozinha se o período é anterior ao semestre do perfil).
+- Corrigido: importar período encerrado atualiza a grade (aprovadas concluídas, sem "cursando"
+  antigo); vão preto na grade vinha da animação de entrada em blocos altos (`scroll-motion.js`).

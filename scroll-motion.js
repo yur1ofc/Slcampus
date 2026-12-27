@@ -84,7 +84,7 @@
         parent.classList.add('slc-stagger');
       }
 
-      if (reduceMotion || isVisibleEnough(el)) {
+      if (reduceMotion || el.offsetHeight > window.innerHeight * 0.8 || isVisibleEnough(el)) { // blocos altos aparecem direto
         // Visible content should feel instant, while newly arriving content below still animates.
         requestAnimationFrame(function () { reveal(el); });
       } else if (revealObserver) {
@@ -220,7 +220,7 @@
           reveal(entry.target);
           observer.unobserve(entry.target);
         });
-      }, { root: null, rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      }, { root: null, rootMargin: '0px', threshold: 0 });
 
       chartObserver = new IntersectionObserver(function (entries, observer) {
         entries.forEach(function (entry) {
