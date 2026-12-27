@@ -53,6 +53,15 @@ const DEFAULT_APP_DATA = () => ({
     }
 });
 
+// Campos que só o servidor (Telegram/cron) grava. O firestore.rules recusa a
+// escrita INTEIRA se o navegador tentar criar ou alterar qualquer um deles, então
+// eles nunca podem ir junto num saveAllData. Com { merge: true }, o que fica de
+// fora do envio continua intacto no banco.
+const SERVER_ONLY_FIELDS = [
+    'telegram', 'telegramInbox', 'telegramLinkCode', 'telegramProcessedUpdates',
+    'sentReminders', 'sentTelegramReminders', 'smartReminderState', 'lastPushTestAt'
+];
+
 const LOCAL_BACKUP_PREFIX = 'slc-backup:';
 
 function getBackupKey(userId) {
@@ -159,7 +168,9 @@ const dbService = {
             if (window.showLoading) window.showLoading();
 
             const dataToSave = dataOverride || window.app?.data || DEFAULT_APP_DATA();
-            await db.collection('users').doc(user.uid).set(dataToSave, { merge: true });
+            const payload = { ...dataToSave };
+            SERVER_ONLY_FIELDS.forEach(field => delete payload[field]);
+            await db.collection('users').doc(user.uid).set(payload, { merge: true });
             saveLocalBackup(user.uid, dataToSave);
 
             if (window.app) {
@@ -167,10 +178,11 @@ const dbService = {
             }
 
             if (window.updateSyncStatus) window.updateSyncStatus(true);
-            notifyDataSaved(Object.keys(dataToSave));
+            notifyDataSaved(Object.keys(payload));
             return true;
         } catch (error) {
-            console.error('Erro ao salvar dados:', error);
+            // Texto em vez do objeto: o security.js troca objetos por "[object]".
+            console.error('Erro ao salvar dados:', String(error?.code), String(error?.message));
             if (window.updateSyncStatus) window.updateSyncStatus(false);
             if (window.showToast) window.showToast('Erro ao salvar dados', 'error');
             return false;
