@@ -401,12 +401,13 @@ REGRAS CRÍTICAS:
         return { subjects:changedSubjects };
     }
 
-    function renderAiHistoryPreview(app, groups, currentPeriod, aiMeta) {
+    function renderAiHistoryPreview(app, groups, currentPeriod, aiMeta, terminado) {
         const currentSem = parseInt(app.data?.user?.semestre || 0, 10) || 0;
         return `<div class="hist-ai-summary">
           <div class="hist-kpis"><div class="hist-kpi"><small>Períodos encontrados</small><strong>${groups.length}</strong></div><div class="hist-kpi"><small>Disciplinas</small><strong>${groups.reduce((n,g)=>n+g.subjects.length,0)}</strong></div><div class="hist-kpi"><small>Semestre atual</small><strong>${currentSem ? currentSem+'º' : 'não definido'}</strong></div></div>
-          <div class="hist-note">${currentPeriod ? `<strong>${esc(currentPeriod)}</strong> foi identificado como período em andamento. ${currentSem ? `Ele será associado ao seu ${currentSem}º semestre atual e não será criado como histórico.` : 'O SLC não vai criar um semestre atual automaticamente; você poderá confirmar isso depois.'}` : 'Nenhum período em andamento foi identificado com segurança. O SLC não criará um semestre atual automaticamente.'}</div>
-          <div class="hist-grid">${groups.map(g => `<div class="hist-card"><div class="hist-card-top"><div><h3>${g.numero}º semestre — ${esc(g.periodo)}</h3><div class="hist-card-meta">${currentPeriod === g.periodo ? 'Atual detectado' : 'Será salvo no histórico'}</div></div><span class="hist-badge">${g.subjects.length} matéria(s)</span></div><div class="hist-subjects">${g.subjects.map(s => `<div class="hist-subject-row"><span>${esc(s.nome)}${s.codigo ? ` <small>${esc(s.codigo)}</small>` : ''}</span><small>${s.notaFinal ?? '—'} • ${s.status}</small></div>`).join('')}</div></div>`).join('')}</div>
+          ${currentPeriod ? `<label class="hist-note" style="display:flex;gap:10px;align-items:center;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="sigaa-terminado" ${terminado ? 'checked' : ''} style="width:20px;height:20px;flex-shrink:0"><span>Já terminei o ${esc(currentPeriod)} (salvar tudo no histórico)</span></label>` : ''}
+          <div class="hist-note">${terminado ? `Todos os períodos vão para o histórico. As matérias do seu semestre atual não mudam.` : currentPeriod ? `<strong>${esc(currentPeriod)}</strong> foi identificado como período em andamento. ${currentSem ? `Ele será associado ao seu ${currentSem}º semestre atual e não será criado como histórico.` : 'O SLC não vai criar um semestre atual automaticamente; você poderá confirmar isso depois.'}` : 'Nenhum período em andamento foi identificado com segurança. O SLC não criará um semestre atual automaticamente.'}</div>
+          <div class="hist-grid">${groups.map(g => `<div class="hist-card"><div class="hist-card-top"><div><h3>${g.numero}º semestre — ${esc(g.periodo)}</h3><div class="hist-card-meta">${currentPeriod === g.periodo && !terminado ? 'Atual detectado' : 'Será salvo no histórico'}</div></div><span class="hist-badge">${g.subjects.length} matéria(s)</span></div><div class="hist-subjects">${g.subjects.map(s => `<div class="hist-subject-row"><span>${esc(s.nome)}${s.codigo ? ` <small>${esc(s.codigo)}</small>` : ''}</span><small>${s.notaFinal ?? '—'} • ${s.status}</small></div>`).join('')}</div></div>`).join('')}</div>
         </div>`;
     }
 
@@ -423,7 +424,19 @@ REGRAS CRÍTICAS:
         </div><div class="hist-footer"><button class="hist-btn" id="sigaa-cancel">Cancelar</button><div class="hist-footer-right"><button class="hist-btn primary" id="sigaa-ai-analyze" disabled><i class="fas fa-wand-magic-sparkles"></i> Analisar PDF com IA</button><button class="hist-btn primary" id="sigaa-import-btn" disabled><i class="fas fa-check"></i> Confirmar importação</button></div></div></div>`;
         document.body.appendChild(overlay);
         const close=()=>overlay.remove(); overlay.querySelector('.hist-close').onclick=close; overlay.querySelector('#sigaa-cancel').onclick=close;
-        let groups=[]; let currentPeriod='';
+        let groups=[]; let currentPeriod=''; let terminado=false;
+        // Se o período "em andamento" é anterior ao semestre do perfil, ele já acabou.
+        const mostrarPrevia = meta => {
+            const caixa = overlay.querySelector('#sigaa-ai-preview');
+            caixa.innerHTML = renderAiHistoryPreview(app,groups,currentPeriod,meta,terminado);
+            const marca = caixa.querySelector('#sigaa-terminado');
+            if (marca) marca.onchange = () => { terminado = marca.checked; mostrarPrevia(meta); };
+        };
+        const jaAcabou = () => {
+            const grupo = groups.find(g=>g.periodo===currentPeriod);
+            const semestre = parseInt(app.data?.user?.semestre || 0, 10) || 0;
+            return !!grupo && semestre > 0 && grupo.numero < semestre;
+        };
         const status=html=>overlay.querySelector('#sigaa-ai-status').innerHTML=html;
         const prepare = result => {
             groups = aiResultToGroups(app, result);
@@ -433,7 +446,7 @@ REGRAS CRÍTICAS:
                 currentPeriod = candidate?.periodo || '';
             }
             if (!groups.length) { overlay.querySelector('#sigaa-import-btn').disabled=true; overlay.querySelector('#sigaa-ai-preview').innerHTML='<div class="hist-empty">Nenhum componente cursado/cursando foi identificado.</div>'; return; }
-            overlay.querySelector('#sigaa-ai-preview').innerHTML=renderAiHistoryPreview(app,groups,currentPeriod,result);
+            terminado=jaAcabou(); mostrarPrevia(result);
             overlay.querySelector('#sigaa-import-btn').disabled=false;
         };
         overlay.querySelector('#sigaa-file').onchange=e=>{overlay.querySelector('#sigaa-ai-analyze').disabled=!e.target.files?.[0];};
@@ -447,11 +460,11 @@ REGRAS CRÍTICAS:
             } catch(err) { status(`<div class="hist-note" style="color:#fca5a5">${esc(err.message || 'Falha ao analisar o PDF.')}</div>`); }
             overlay.querySelector('#sigaa-ai-analyze').disabled=false;
         };
-        overlay.querySelector('#sigaa-text-analyze').onclick=()=>{groups=parseSigaaText(overlay.querySelector('#sigaa-text').value);currentPeriod=groups.slice().reverse().find(g=>g.subjects.some(s=>s.status==='cursando'))?.periodo||'';overlay.querySelector('#sigaa-ai-preview').innerHTML=groups.length?renderAiHistoryPreview(app,groups,currentPeriod,{}):'<div class="hist-empty">Nenhum componente reconhecido no texto.</div>';overlay.querySelector('#sigaa-import-btn').disabled=!groups.length;status('<div class="hist-note">Análise local concluída. Para o PDF, use a análise com IA.</div>');};
+        overlay.querySelector('#sigaa-text-analyze').onclick=()=>{groups=parseSigaaText(overlay.querySelector('#sigaa-text').value);currentPeriod=groups.slice().reverse().find(g=>g.subjects.some(s=>s.status==='cursando'))?.periodo||'';if(groups.length){terminado=jaAcabou();mostrarPrevia({});}else overlay.querySelector('#sigaa-ai-preview').innerHTML='<div class="hist-empty">Nenhum componente reconhecido no texto.</div>';overlay.querySelector('#sigaa-import-btn').disabled=!groups.length;status('<div class="hist-note">Análise local concluída. Para o PDF, use a análise com IA.</div>');};
         overlay.querySelector('#sigaa-import-btn').onclick=async()=>{
             if(!groups.length)return;
             const currentSem=parseInt(app.data?.user?.semestre||0,10)||0;
-            const currentGroup=currentPeriod?groups.find(g=>g.periodo===currentPeriod):null;
+            const currentGroup=currentPeriod&&!terminado?groups.find(g=>g.periodo===currentPeriod):null;
             let added=0,updated=0,currentSync=0;
             // Nunca cria automaticamente um semestre atual. Se o usuário já tem
             // semestre configurado, o período detectado é sincronizado com ele.
