@@ -20,7 +20,7 @@
 ## Próximos passos (ordem sugerida; um por vez, em fatias pequenas)
 1. [x] (só na branch, falta o OK do dono) "Limpar todos os dados" preserva os campos do servidor.
        Testado com banco simulado; NÃO testado no Firestore nem no navegador.
-2. [ ] Auditoria (seção 2 do pedido): anotar abaixo os achados por gravidade.
+2. [ ] (parcial) Auditoria (seção 2 do pedido): anotar abaixo os achados por gravidade.
 3. [ ] Navegação mobile e dashboard de prioridades (seção 3).
 4. [ ] Lembretes pelo Telegram e central de notificações (seção 5), aproveitando o que existe.
 5. [ ] Onboarding curto e importação de documento sem escolher o tipo (seções 4.4 e 7).
@@ -63,3 +63,24 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 ## Limitações do ambiente da sessão anterior
 - Sem acesso à produção, ao Firebase ou às variáveis da Vercel.
 - O emulador do Firestore não baixou (rede bloqueada).
+
+## Auditoria por gravidade (27/12, parcial: leitura do código e buscas automáticas)
+
+**Alta**
+- Login preso na landing continua na `main` (corrigido só na branch). Publicar quando o dono aprovar.
+
+**Média**
+- `loadView` é envolvido por 16 arquivos: a ordem dos scripts muda o resultado e um ajuste pode
+  quebrar outro (ex.: o dashboard real está em `launch-polish.js`). Unificar aos poucos.
+- Peso: cerca de 1,8 MB de JS na raiz (sem compressão) e muitos scripts no `index.html`.
+  Falta medir o carregamento num celular.
+
+**Baixa**
+- 23 linhas com `alert`/`confirm`/`prompt` nativos (13 em `app.js`): trocar por avisos do app.
+- `ai-core.js` e `slc-modern.js` não são carregados pelo `index.html`: confirmar antes de remover.
+
+**Verificado sem problema aparente**
+- `node --check` passou nos JS; scripts do `index.html` estão no cache offline.
+- APIs de PDF (`blob-*`) exigem login e validam o caminho do usuário.
+
+**Ainda não auditado:** regras do Firestore, acessibilidade, importação, IA, Telegram, desktop, cadastro.
