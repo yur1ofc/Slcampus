@@ -160,6 +160,19 @@ function gravarEmSegundoPlano(user, collection, mudar, desfazer) {
     return true;
 }
 
+// Há conflito só quando o servidor tem um item que este aparelho nunca viu
+// (criado em outro lugar). Lista menor, por si só, é uma exclusão legítima.
+function listaTemNovidade(servidor, nova, vista) {
+    if (!Array.isArray(nova) || !Array.isArray(servidor)) return false;
+    if (!Array.isArray(vista)) return servidor.length > nova.length;
+    const estavel = v => v && typeof v === 'object'
+        ? `{${Object.keys(v).sort().map(k => `${k}:${estavel(v[k])}`).join(',')}}`
+        : JSON.stringify(v);
+    const chave = item => item?.id != null ? `id:${item.id}` : estavel(item);
+    const conhecidos = new Set([...vista, ...nova].map(chave));
+    return servidor.some(item => !conhecidos.has(chave(item)));
+}
+
 const dbService = {
     async loadUserData(userId) {
         try {
@@ -261,9 +274,7 @@ const dbService = {
                 const serverData = snap.exists ? snap.data()?.[field] : undefined;
                 // Para arrays, evita sobrescrever silenciosamente uma versão do servidor
                 // claramente mais recente/maior; a migração para subcoleções continua pendente.
-                if (Array.isArray(data) && Array.isArray(serverData) &&
-                    (serverData.length > data.length || (snap.data()?.updatedAt && window.app?.data?.updatedAt &&
-                     new Date(snap.data().updatedAt).getTime() > new Date(window.app.data.updatedAt).getTime()))) {
+                if (listaTemNovidade(serverData, data, window.app?.__lastSyncedData?.[field])) {
                     throw Object.assign(new Error('Conflito de sincronização; versão do servidor preservada.'), { code: 'slc/sync-conflict' });
                 }
                 tx.set(ref, { [field]: data }, { merge: true });

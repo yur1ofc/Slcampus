@@ -7261,3 +7261,6 @@ body.slc-cookie-open .login-container {
     body[data-view="mentor-ia"] .chat-messages { min-height: 0; }
     body[data-view="mentor-ia"] .sugestoes-container { min-height: 0; }
 }
+
+/* No Mentor IA o botão de feedback cobria o campo de digitar. */
+body[data-view="mentor-ia"] #slc-feedback-btn, body[data-view="mentor-ia"] #slc-feedback-nudge { display: none !important; }

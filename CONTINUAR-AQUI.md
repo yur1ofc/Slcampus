@@ -117,3 +117,6 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
   antigo); vão preto na grade vinha da animação de entrada em blocos altos (`scroll-motion.js`).
 - Matérias a mais vieram da primeira confirmação do histórico (versão antiga); o dono precisa
   confirmar de novo na v129+. Mentor no iPad e indicador de carregamento corrigidos (v130).
+- Corrigido (v131): `saveData` recusava qualquer lista menor (excluir semestre do histórico falhava;
+  remoções de matérias podiam não ficar salvas). Feedback escondido no Mentor.
+- Próximo: a resposta do Mentor mostra markdown cru (tabelas, ** e ###).
