@@ -9,7 +9,7 @@
 // navegador não reinstala o SW e o cache-first serve os arquivos antigos
 // para sempre (o STATIC_CACHE pré-cacheado na instalação nunca é atualizado
 // por conta própria — só a activate com nome de cache novo o substitui).
-const CACHE_VERSION = 'slc-v134-historico-mentor';
+const CACHE_VERSION = 'slc-v135-mentor-rolagem-cache';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -28,9 +28,6 @@ const STATIC_ASSETS = [
   './logo.png',
   './icon-180.png',
   './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-192.png',
-  './icon-maskable-512.png',
   './theme-engine.js',
   './analytics.js',
   './env-config.js',

@@ -211,6 +211,8 @@
           wrapper.appendChild(contentEl);
           messages.insertBefore(wrapper, anchor);
         });
+        // Abre a conversa na mensagem mais recente, não no começo do histórico
+        messages.scrollTop = messages.scrollHeight;
       }
 
       // Intercepta envio para salvar no histórico

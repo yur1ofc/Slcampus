@@ -135,3 +135,5 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 - A seguir: resto da auditoria (computador, acessibilidade, carregamento), depois SIGAA e visual.
 - 27/12 16:57: o dono mandou publicar; Mentor, lembretes e cadastro curto foram para a `main` (f269bc0, v133). Falta ele testar no site.
 - 27/12 17:06: branch `cadastro-curto` tem a v134 (histórico antigo do Mentor deixa de aparecer), ainda NÃO publicada. O dono confirmou cadastro curto e semestre OK; Telegram sem teste.
+- 27/12 17:08: o dono autorizou publicar direto na `main` depois de testar (regras do Firebase e dados de usuários continuam pedindo aprovação).
+- 27/12: v135 — Mentor reabre na última mensagem; ícones 512/maskable saíram do pré-cache. Telas testadas em 1080 e 1440 px sem estouro lateral.
