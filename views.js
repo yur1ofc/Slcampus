@@ -372,8 +372,8 @@ class ViewRenderer {
                     </div>
 
                     <div class="chat-input-container">
-                        <input type="text" id="chat-input" placeholder="Digite sua pergunta..." class="chat-input">
-                        <button class="btn-primary" id="chat-send"><i class="fas fa-paper-plane"></i></button>
+                        <input type="text" id="chat-input" aria-label="Sua pergunta ao Mentor" placeholder="Digite sua pergunta..." class="chat-input">
+                        <button class="btn-primary" id="chat-send" aria-label="Enviar pergunta"><i class="fas fa-paper-plane"></i></button>
                     </div>
                 </div>
 
@@ -460,7 +460,7 @@ class ViewRenderer {
                     <div class="form-row" style="margin-bottom:0;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label>Visualização</label>
-                            <select id="${viewModeId}" class="grade-view-mode">
+                            <select id="${viewModeId}" class="grade-view-mode" aria-label="Visualização da grade">
                                 <option value="dia" ${currentViewMode === 'dia' ? 'selected' : ''}>Dia atual / um dia</option>
                                 <option value="semana" ${currentViewMode === 'semana' ? 'selected' : ''}>Semana toda</option>
                             </select>
@@ -1410,15 +1410,15 @@ class ViewRenderer {
                             <option value="">🔓 Sessão livre (não vincular)</option>
                             ${optsSessao}
                         </select>` : ''}
-                        <select id="timer-materia" class="timer-select">
+                        <select id="timer-materia" aria-label="Matéria do foco" class="timer-select">
                             <option value="">Sem matéria específica</option>
                             ${optsMateria}
                         </select>
-                        <input id="timer-topico" class="timer-select" list="timer-topicos-list" placeholder="Tópico (opcional, ex.: Regra da cadeia)" autocomplete="off">
+                        <input id="timer-topico" aria-label="Tópico do foco" class="timer-select" list="timer-topicos-list" placeholder="Tópico (opcional, ex.: Regra da cadeia)" autocomplete="off">
                         <datalist id="timer-topicos-list">
                             ${(this.app.data.learningMap || []).map(t => `<option value="${this.esc(t.nome)}"></option>`).join('')}
                         </datalist>
-                        <select id="timer-duracao" class="timer-select">
+                        <select id="timer-duracao" aria-label="Duração do foco" class="timer-select">
                             <option value="25">Pomodoro (25 min)</option>
                             <option value="50">Estudo longo (50 min)</option>
                             <option value="90">Bloco pesado (90 min)</option>
@@ -2345,7 +2345,7 @@ class ViewRenderer {
                         <div class="grade-toolbar-main">
                             <div class="form-group compact">
                                 <label>Começar em</label>
-                                <select id="curriculum-semester-start">
+                                <select id="curriculum-semester-start" aria-label="Semestre inicial">
                                     <option value="all" ${startState === 'all' ? 'selected' : ''}>Do início</option>
                                     ${currentSemester ? `<option value="current" ${startState === 'current' ? 'selected' : ''}>Meu semestre atual</option>` : ''}
                                     ${semesterOptions}
@@ -2354,7 +2354,7 @@ class ViewRenderer {
 
                             <div class="form-group compact">
                                 <label>Mostrar</label>
-                                <select id="curriculum-semester-count">
+                                <select id="curriculum-semester-count" aria-label="Quantidade de semestres">
                                     ${['2', '3', '4', '5', '6', 'all'].map(value => `
                                         <option value="${value}" ${String(countState) === String(value) ? 'selected' : ''}>
                                             ${value === 'all' ? 'Todos os semestres' : `${value} semestre(s)`}

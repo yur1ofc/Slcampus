@@ -237,8 +237,8 @@
       <span>Use apenas arquivos e materiais que você tem direito de armazenar ou compartilhar. Links do YouTube permanecem no YouTube; o SLCampus não copia vídeos de terceiros.</span>
     </div>
     <div class="resource-toolbar">
-      <div class="resource-search"><i class="fas fa-search"></i><input id="resource-search" placeholder="Buscar por título, matéria ou tag..."></div>
-      <select id="resource-filter"><option value="">Todos</option><option value="pdf">PDF</option><option value="video">Vídeos</option><option value="ebook">E-books</option><option value="link">Links</option><option value="site">Sites</option></select>
+      <div class="resource-search"><i class="fas fa-search"></i><input id="resource-search" aria-label="Buscar materiais" placeholder="Buscar por título, matéria ou tag..."></div>
+      <select id="resource-filter" aria-label="Filtrar por tipo"><option value="">Todos</option><option value="pdf">PDF</option><option value="video">Vídeos</option><option value="ebook">E-books</option><option value="link">Links</option><option value="site">Sites</option></select>
     </div>
     <div id="resource-grid" class="resource-grid"><div class="resource-empty"><i class="fas fa-spinner fa-spin"></i><p>Carregando sua biblioteca...</p></div></div>`;
 

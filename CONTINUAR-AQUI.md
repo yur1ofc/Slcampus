@@ -44,3 +44,4 @@ Atualizado em 27/12/2026 17h. Leia: `CLAUDE.md`, `.claude/rules/`, `PROMPT-REFOR
 Playwright (Python) + `python -m http.server 4173`; interceptar os scripts do Firebase (gstatic) com um
 stub em memória, remover `integrity` do `index.html` servido, `timezone_id='America/Bahia'`.
 Sem acesso à produção, ao Firebase nem às variáveis da Vercel. O stub não fica no repositório: recriar.
+- v136: rótulos para leitor de tela nos campos e no botão de enviar do Mentor (verificado nas telas e modais principais; não é uma auditoria completa de acessibilidade).

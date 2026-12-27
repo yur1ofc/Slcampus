@@ -252,7 +252,7 @@
         </div>
         <div class="form-group">
           <label>Cadastro em lote por texto</label>
-          <textarea id="aula-batch-text" class="aula-batch-text" placeholder="Um por linha. Ex:\nCálculo I; seg qua; 08:00; 10:00; Sala 12; Prof. Ana; Bloco A\nFísica I; ter qui; 10:00; 12:00; Lab 2; Prof. Carlos"></textarea>
+          <textarea id="aula-batch-text" aria-label="Aulas, uma por linha" class="aula-batch-text" placeholder="Um por linha. Ex:\nCálculo I; seg qua; 08:00; 10:00; Sala 12; Prof. Ana; Bloco A\nFísica I; ter qui; 10:00; 12:00; Lab 2; Prof. Carlos"></textarea>
           <div class="aula-inline-actions">
             <button type="button" class="btn-secondary" id="btn-aula-batch-exemplo"><i class="fas fa-copy"></i> Exemplo</button>
             <button type="button" class="btn-secondary" id="btn-aula-clear-batch"><i class="fas fa-eraser"></i> Limpar lote</button>

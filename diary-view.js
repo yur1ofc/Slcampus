@@ -255,11 +255,11 @@ class DiaryView {
                 </div>
                 <div class="card-body">
                     <div class="diary-filters">
-                        <select id="diario-filtro-materia">
+                        <select id="diario-filtro-materia" aria-label="Filtrar por matéria">
                             <option value="todas">Todas as matérias</option>
                             ${subjects.map(s => `<option value="${escapeHtml(s.nome)}" ${this.filtro.materia === s.nome ? 'selected' : ''}>${escapeHtml(s.nome)}</option>`).join('')}
                         </select>
-                        <select id="diario-filtro-periodo">
+                        <select id="diario-filtro-periodo" aria-label="Filtrar por período">
                             <option value="7" ${this.filtro.periodo === '7' ? 'selected' : ''}>Últimos 7 dias</option>
                             <option value="30" ${this.filtro.periodo === '30' ? 'selected' : ''}>Últimos 30 dias</option>
                             <option value="90" ${this.filtro.periodo === '90' ? 'selected' : ''}>Últimos 90 dias</option>
