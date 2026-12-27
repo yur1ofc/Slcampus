@@ -1,23 +1,26 @@
-/* SLCampus — landing pública.
-   Direção "Caderno": papel quente, serifa Fraunces, verde profundo, zero gradiente.
+/* Cores do logo (azul e roxo), seguindo o tema claro ou escuro do app. */
+:root{
+  --l-paper:#0e0f12;--l-paper-raised:#16181c;--l-panel:#13141a;
+  --l-ink:#f8fafc;--l-ink-70:#cbd5e1;--l-ink-45:#94a3b8;
+  --l-rule:rgba(148,163,184,.22);--l-rule-soft:rgba(148,163,184,.14);
+  --l-accent:#8ea8ff;--l-accent-ink:#ffffff;--l-accent-soft:#1d2342;
+  --l-tint-a:#1b2440;--l-tint-b:#231f45;--l-tint-c:#2c1f45;
+  --l-brand:linear-gradient(135deg,#2563eb,#7c3aed);
+}
+[data-theme="light"]{
+  --l-paper:#ffffff;--l-paper-raised:#ffffff;--l-panel:#f3f5fc;
+  --l-ink:#0f172a;--l-ink-70:#334155;--l-ink-45:#566175;
+  --l-rule:rgba(15,23,42,.14);--l-rule-soft:rgba(15,23,42,.08);
+  --l-accent:#3346d3;--l-accent-soft:#e8ebff;
+  --l-tint-a:#e3ecff;--l-tint-b:#e9e7ff;--l-tint-c:#f1e6ff;
+}
+/* SLCampus — landing pública e login.
+   Segue a identidade do app: azul e roxo do logo, claro e escuro.
    Escopo: tudo vive dentro de .landing-screen para não vazar no app. */
 
 .landing-screen{
-  --l-paper:#f6f2ea;
-  --l-paper-raised:#fffdf8;
-  --l-ink:#17150f;
-  --l-ink-70:#4a463c;
-  --l-ink-45:#5c574b;
-  --l-rule:rgba(23,21,15,.14);
-  --l-rule-soft:rgba(23,21,15,.08);
-  --l-accent:#1f5c3d;
-  --l-accent-ink:#f3f1e7;
-  --l-accent-soft:#e2ebe2;
-  --l-tint-a:#e8e3d6;
-  --l-tint-b:#dfe7dc;
-  --l-tint-c:#ece0d6;
-  --l-font-display:"Fraunces",Georgia,"Times New Roman",serif;
-  --l-font-body:"Instrument Sans","Plus Jakarta Sans",system-ui,sans-serif;
+  --l-font-display:"Plus Jakarta Sans",system-ui,sans-serif;
+  --l-font-body:"Plus Jakarta Sans",system-ui,sans-serif;
   --l-r-sm:4px;
   --l-r-md:10px;
   --l-wrap:1180px;
@@ -108,7 +111,7 @@
 .landing-dashboard-card{
   position:relative;background:var(--l-paper-raised);border:1px solid var(--l-rule);
   border-radius:var(--l-r-md);padding:22px;
-  box-shadow:0 1px 0 rgba(23,21,15,.03),0 18px 40px -32px rgba(23,21,15,.5);
+  box-shadow:0 1px 0 rgba(0,0,0,.03),0 18px 40px -32px rgba(0,0,0,.5);
 }
 .landing-dashboard-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
 .landing-dashboard-top h2{font-family:var(--l-font-display);font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0}
@@ -127,7 +130,7 @@
 .landing-dashboard-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--l-rule-soft);font-size:12.5px;color:var(--l-ink-45)}
 .landing-dashboard-foot b{color:var(--l-ink);font-weight:600}
 .landing-mentor-card{
-  margin-top:14px;background:var(--l-accent);color:var(--l-accent-ink);
+  margin-top:14px;background:var(--l-brand);color:var(--l-accent-ink);
   border-radius:var(--l-r-sm);padding:13px 15px;
   display:flex;align-items:center;gap:12px;font-size:13px;
 }
@@ -175,7 +178,7 @@
 
 /* CTA final */
 .landing-final-cta{
-  background:var(--l-accent);color:var(--l-accent-ink);
+  background:var(--l-brand);color:var(--l-accent-ink);
   margin:0;padding:0;
 }
 .landing-final-content{
@@ -188,7 +191,7 @@
   margin:0;color:var(--l-accent-ink);text-wrap:balance;
 }
 .landing-final-cta h2 span{display:block}
-.landing-final-cta p{color:rgba(243,241,231,.85);font-size:16px;margin:0 0 22px;max-width:34ch}
+.landing-final-cta p{color:rgba(255,255,255,.85);font-size:16px;margin:0 0 22px;max-width:34ch}
 .landing-primary-large{background:var(--l-accent-ink);color:var(--l-accent);padding:16px 28px}
 .landing-primary-large:hover{background:var(--l-ink);color:var(--l-paper)}
 .landing-final-glow{display:none}
@@ -224,24 +227,24 @@ body.slc-cookie-open .landing-footer{padding-bottom:calc(130px + env(safe-area-i
 
 /* Aviso de cookies sobre a landing clara (o banner é compartilhado com o app) */
 body:has(.landing-screen) .slc-cookie-notice{
-  background:#fffdf8;
-  border-color:rgba(23,21,15,.14);
-  box-shadow:0 20px 50px -30px rgba(23,21,15,.6);
+  background:var(--l-paper-raised);
+  border-color:var(--l-rule);
+  box-shadow:0 20px 50px -30px rgba(0,0,0,.6);
   backdrop-filter:none;
   border-radius:10px;
-  font-family:"Instrument Sans",system-ui,sans-serif;
+  font-family:system-ui,sans-serif;
 }
-body:has(.landing-screen) .slc-cookie-text i{color:#1f5c3d}
-body:has(.landing-screen) .slc-cookie-text p{color:#4a463c}
-body:has(.landing-screen) .slc-cookie-text strong{color:#17150f}
-body:has(.landing-screen) .slc-cookie-text a{color:#1f5c3d}
-body:has(.landing-screen) .slc-cookie-text a:hover{color:#17150f}
+body:has(.landing-screen) .slc-cookie-text i{color:var(--l-accent)}
+body:has(.landing-screen) .slc-cookie-text p{color:var(--l-ink-70)}
+body:has(.landing-screen) .slc-cookie-text strong{color:var(--l-ink)}
+body:has(.landing-screen) .slc-cookie-text a{color:var(--l-accent)}
+body:has(.landing-screen) .slc-cookie-text a:hover{color:var(--l-ink)}
 body:has(.landing-screen) .slc-cookie-btn{
-  background:#17150f;color:#f6f2ea;border-radius:4px;
+  background:var(--l-ink);color:var(--l-paper);border-radius:4px;
   font-weight:500;transition:background .16s ease;
 }
-body:has(.landing-screen) .slc-cookie-btn:hover{background:#1f5c3d;transform:none;filter:none}
-body:has(.landing-screen) .slc-cookie-btn:focus-visible{outline:2px solid #1f5c3d;outline-offset:3px}
+body:has(.landing-screen) .slc-cookie-btn:hover{background:var(--l-accent);transform:none;filter:none}
+body:has(.landing-screen) .slc-cookie-btn:focus-visible{outline:2px solid var(--l-accent);outline-offset:3px}
 
 /* ── Responsivo ────────────────────────────────────────── */
 @media (max-width:980px){
@@ -301,15 +304,15 @@ html{scroll-behavior:smooth}
 
 /* ── Tela de login: mesma direção "Caderno" ─────────────── */
 .login-container{
-  background:#f6f2ea;
-  color:#17150f;
-  font-family:"Instrument Sans","Plus Jakarta Sans",system-ui,sans-serif;
+  background:var(--l-paper);
+  color:var(--l-ink);
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
   padding:0;
   align-items:stretch;
 }
 .login-features-panel{
-  background:#efeae0;
-  border-right:1px solid rgba(23,21,15,.12);
+  background:var(--l-panel);
+  border-right:1px solid var(--l-rule);
   padding:64px 56px;
   flex:1 1 0;
   min-width:0;
@@ -319,64 +322,64 @@ html{scroll-behavior:smooth}
 .login-features-panel::before,
 .login-features-panel::after{display:none}
 .login-brand{margin-bottom:44px}
-.login-brand span{color:#17150f;font-weight:600;letter-spacing:-.01em}
+.login-brand span{color:var(--l-ink);font-weight:600;letter-spacing:-.01em}
 .login-brand .brand-logo-img{height:30px}
 .login-headline{
-  font-family:"Fraunces",Georgia,serif;font-weight:600;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;
   font-size:clamp(30px,3vw,40px);line-height:1.06;letter-spacing:-.03em;
-  color:#17150f;margin-bottom:16px;
+  color:var(--l-ink);margin-bottom:16px;
 }
-.login-headline span{display:block;color:#1f5c3d}
-.login-subline{color:#4a463c;font-size:16px;line-height:1.6;margin-bottom:40px;max-width:36ch}
-.login-features-list{gap:0;counter-reset:feat;border-top:1px solid rgba(23,21,15,.12)}
+.login-headline span{display:block;color:var(--l-accent)}
+.login-subline{color:var(--l-ink-70);font-size:16px;line-height:1.6;margin-bottom:40px;max-width:36ch}
+.login-features-list{gap:0;counter-reset:feat;border-top:1px solid var(--l-rule)}
 .login-features-list li{
   display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;align-items:start;
-  padding:15px 0;border-bottom:1px solid rgba(23,21,15,.08);
-  color:#4a463c;font-size:15px;line-height:1.5;
+  padding:15px 0;border-bottom:1px solid var(--l-rule-soft);
+  color:var(--l-ink-70);font-size:15px;line-height:1.5;
 }
 .login-features-list li::before{
   counter-increment:feat;content:counter(feat,decimal-leading-zero);
-  color:#6b6659;font-size:12px;padding-top:3px;font-variant-numeric:tabular-nums;
+  color:var(--l-ink-45);font-size:12px;padding-top:3px;font-variant-numeric:tabular-nums;
 }
 .login-features-list .feat-icon{display:none}
-.login-right-panel{background:#f6f2ea;flex:1 1 0;min-width:0;min-height:100vh;min-height:100dvh}
+.login-right-panel{background:var(--l-paper);flex:1 1 0;min-width:0;min-height:100vh;min-height:100dvh}
 .login-card{
-  background:#fffdf8;border:1px solid rgba(23,21,15,.14);border-radius:12px;
+  background:var(--l-paper-raised);border:1px solid var(--l-rule);border-radius:12px;
   padding:44px;text-align:left;
-  box-shadow:0 1px 0 rgba(23,21,15,.03),0 18px 40px -32px rgba(23,21,15,.5);
+  box-shadow:0 1px 0 rgba(0,0,0,.03),0 18px 40px -32px rgba(0,0,0,.5);
 }
 .login-card .login-header .brand-logo-img{height:44px;margin:0 0 22px}
 .login-header h1{
-  font-family:"Fraunces",Georgia,serif;font-weight:600;
-  font-size:30px;line-height:1.1;letter-spacing:-.02em;color:#17150f;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;
+  font-size:30px;line-height:1.1;letter-spacing:-.02em;color:var(--l-ink);
 }
-.login-header p{color:#4a463c;font-size:15px;margin-bottom:28px}
+.login-header p{color:var(--l-ink-70);font-size:15px;margin-bottom:28px}
 .btn-google{
-  background:#17150f;color:#f6f2ea;border-radius:4px;
+  background:var(--l-ink);color:var(--l-paper);border-radius:4px;
   font-weight:500;font-size:15px;padding:14px 22px;
   transition:background .16s ease;
 }
-.btn-google:hover{background:#1f5c3d;transform:none;box-shadow:none}
-.btn-google i{color:#f6f2ea}
-.login-cta-hint{color:#6b6659;font-size:12.5px;margin-top:10px;text-align:left}
+.btn-google:hover{background:var(--l-accent);transform:none;box-shadow:none}
+.btn-google i{color:var(--l-paper)}
+.login-cta-hint{color:var(--l-ink-45);font-size:12.5px;margin-top:10px;text-align:left}
 .login-mobile-teaser{
-  background:#efeae0;border:1px solid rgba(23,21,15,.12);border-radius:8px;
+  background:var(--l-panel);border:1px solid var(--l-rule);border-radius:8px;
 }
-.login-mobile-headline{font-family:"Fraunces",Georgia,serif;font-weight:600;color:#17150f;font-size:15px}
-.login-mobile-bullets li{color:#4a463c}
-.login-mobile-bullets li::before{color:#1f5c3d}
-.login-card a{color:#1f5c3d}
+.login-mobile-headline{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:600;color:var(--l-ink);font-size:15px}
+.login-mobile-bullets li{color:var(--l-ink-70)}
+.login-mobile-bullets li::before{color:var(--l-accent)}
+.login-card a{color:var(--l-accent)}
 .login-disclosure{
-  margin-top:16px;font-size:12.5px;color:#4a463c;text-align:center;
+  margin-top:16px;font-size:12.5px;color:var(--l-ink-70);text-align:center;
   display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.45;
 }
-.login-disclosure i{color:#1f5c3d;font-size:11px}
-.login-terms{margin-top:8px;font-size:11.5px;color:#6b6659;text-align:center;line-height:1.45}
-.login-terms a{color:#17150f;text-decoration:underline;text-underline-offset:2px}
+.login-disclosure i{color:var(--l-accent);font-size:11px}
+.login-terms{margin-top:8px;font-size:11.5px;color:var(--l-ink-45);text-align:center;line-height:1.45}
+.login-terms a{color:var(--l-ink);text-decoration:underline;text-underline-offset:2px}
 .login-social{margin-top:16px;font-size:12.5px;text-align:center}
-.login-social a{color:#4a463c;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-.login-social a:hover{color:#1f5c3d;text-decoration:underline}
-.login-container :focus-visible{outline:2px solid #1f5c3d;outline-offset:3px}
+.login-social a{color:var(--l-ink-70);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.login-social a:hover{color:var(--l-accent);text-decoration:underline}
+.login-container :focus-visible{outline:2px solid var(--l-accent);outline-offset:3px}
 @media (max-width:768px){
   .login-container{padding:16px 14px 24px;align-items:flex-start;justify-content:center}
   body.slc-cookie-open .login-container{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
@@ -384,3 +387,8 @@ html{scroll-behavior:smooth}
   .login-card{padding:30px 22px;border-radius:10px;width:100%}
   .login-header h1{font-size:26px}
 }
+
+/* Botões principais com o degradê do logo. */
+.landing-primary,.landing-primary-large,.landing-hero-panel-cta,.btn-google,body:has(.landing-screen) .slc-cookie-btn{background:var(--l-brand)!important;color:#fff!important}
+.btn-google i{color:#fff}
+.landing-primary:hover,.landing-primary-large:hover,.btn-google:hover{filter:brightness(1.1)}

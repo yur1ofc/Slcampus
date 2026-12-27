@@ -94,3 +94,5 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 - Topo no iPhone ficou com faixa preta dupla na v123; corrigido (falta publicar e confirmar).
 - Visual: o dono pediu opinião. Sugestão feita: uma identidade só (azul/roxo do logo, claro e escuro).
   Esperando o OK dele antes de mudar.
+- Página inicial e login agora usam azul e roxo do logo e seguem o tema claro/escuro (`landing.css`).
+  Topo do iPhone confirmado pelo dono. Falta publicar e ele aprovar o visual.
