@@ -37,11 +37,17 @@ Corrigido na branch (testado em Chromium 390px com Firebase FALSO):
 - Tutorial no celular abria SEM TEXTO (barra inferior escondida por `modal-scroll-fix.js`); e o
   aviso de cookies cobria a barra durante o tutorial.
 
+- **Login preso na landing** (já acontece na `main`): `window.app` era o `<div id="app">` quando o
+  Auth respondia antes do `app.js`. Corrigido com `esperarApp()` em `auth.js`. No teste: 2 a 3 de 6
+  aberturas antes, 12 de 12 depois. Prioridade para publicar.
+- Início: bloco "Próximos 7 dias" (`views.js` → `renderProximosPrazos`, usado em `launch-polish.js`,
+  que é o dashboard REAL; `views.js#renderDashboard` é substituído em tempo de execução).
+- Seletor de semestre só aparece com semestres arquivados; Feedback no celular foi para o menu Mais.
+
 A fazer (visto na tela, ainda não mexido):
 - (feito) Barra inferior agora é Início/Agenda/Atividades/Mentor/Mais; Estudar e Foco em Mais.
   Falta o dono aprovar.
-- Cabeçalho + seletor "Semestre em visualização" ocupam ~160px em toda tela.
-- Botão "Feedback" e o botão flutuante cobrem conteúdo no celular.
+- O botão flutuante "+" ainda cobre um pouco do conteúdo no celular.
 - Tarefa sem data mostra "• até" solto.
 - Card "Primeiros passos" é branco no tema escuro.
 - Conferir se o `api/` (Telegram/cron) tem o mesmo erro de fuso.

@@ -183,7 +183,7 @@
       ['diario','fa-book-open','Diário'],['estatisticas','fa-chart-line','Estatísticas'],['grade-curricular','fa-sitemap','Grade curricular'],['previsao-notas','fa-chart-line','Notas e previsão'],['situacao-academica','fa-heartbeat','Situação acadêmica']
     ]},
     { label:'Conta', items:[
-      ['telegram','fa-telegram-plane','Telegram'],['perfil','fa-user','Perfil'],['configuracoes','fa-cog','Configurações'],['ajuda','fa-question-circle','Ajuda']
+      ['telegram','fa-telegram-plane','Telegram'],['perfil','fa-user','Perfil'],['configuracoes','fa-cog','Configurações'],['ajuda','fa-question-circle','Ajuda'],['__feedback','fa-comment-dots','Enviar feedback']
     ]}
   ];
 
@@ -218,7 +218,7 @@
     panel.innerHTML=`<div class="slc-mobile-more-backdrop" data-mobile-more-close></div><div class="slc-mobile-more-sheet" role="dialog" aria-modal="true"><div class="slc-mobile-more-head"><div><span>SL CAMPUS</span><h3>Mais funções</h3></div><button type="button" class="btn-icon" data-mobile-more-close aria-label="Fechar"><i class="fas fa-times"></i></button></div><div class="slc-mobile-more-content">${MOBILE_MORE_GROUPS.map(g=>`<section><h4>${g.label}</h4><div class="slc-mobile-more-grid">${g.items.map(([v,i,l])=>`<button type="button" data-mobile-more-view="${v}"><i class="fas ${i}"></i><span>${l}</span></button>`).join('')}</div></section>`).join('')}</div></div>`;
     document.body.appendChild(panel);
     panel.querySelectorAll('[data-mobile-more-close]').forEach(el=>el.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();closeMobileMore();}));
-    panel.querySelectorAll('[data-mobile-more-view]').forEach(el=>el.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();const view=el.dataset.mobileMoreView;closeMobileMore();navigate(view);}));
+    panel.querySelectorAll('[data-mobile-more-view]').forEach(el=>el.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();const view=el.dataset.mobileMoreView;closeMobileMore(); if(view==='__feedback') window.openFeedbackModal?.('menu'); else navigate(view);}));
     return panel;
   }
 

@@ -91,6 +91,7 @@
             <h2>Olá, ${esc(user.nome||'Estudante')} 👋</h2>
             <p>${esc(todayText)} • visão rápida do dia</p>
           </div>
+          ${view?.renderProximosPrazos ? view.renderProximosPrazos() : ''}
         </div>
 
         <div class="dashboard-top-grid">
@@ -149,14 +150,6 @@
             <div class="dashboard-section-head"><h3><i class="fas fa-calendar-day"></i> Próximas aulas</h3></div>
             <div class="mini-list">
               ${proximasAulas.map(a=>`<div class="mini-item"><div class="mini-item-main"><strong>${esc(a.materia)}</strong><small>${a.diaOffset===0?'Hoje':a.diaOffset===1?'Amanhã':(fullDays[parseInt(a.dia,10)]||'')} • ${esc(a.inicio)} - ${esc(a.fim)}${a.sala?` • Sala ${esc(a.sala)}`:''}</small></div><span class="tag ${a.diaOffset===0?'high':'medium'}">${a.diaOffset===0?'hoje':a.diaOffset===1?'amanhã':(fullDays[parseInt(a.dia,10)]||'').slice(0,3)}</span></div>`).join('') || '<p class="text-secondary">Nenhuma aula cadastrada na grade.</p>'}
-            </div>
-          </section>
-          <section class="dashboard-list-card">
-            <div class="dashboard-section-head"><h3><i class="fas fa-tasks"></i> Entregas e provas</h3></div>
-            <div class="mini-list">
-              ${tasks.map(t=>`<div class="mini-item"><div class="mini-item-main"><strong>${esc(t.titulo)}</strong><small>${esc(t.materia||'Sem matéria')}</small></div><span class="tag ${((t.prioridade||'').toLowerCase()==='alta' || dueLabel(t.dataLimite).includes('Atrasada') || dueLabel(t.dataLimite)==='Hoje') ? 'high':'warning'}">${esc(dueLabel(t.dataLimite))}</span></div>`).join('')}
-              ${exams.slice(0,3).map(e=>`<div class="mini-item"><div class="mini-item-main"><strong>${esc(e.titulo||e.tipo||'Avaliação')}</strong><small>${esc(e.materia||'Sem matéria')}</small></div><span class="tag warning">${esc(dueLabel(e.data))}</span></div>`).join('')}
-              ${(!tasks.length && !exams.length) ? '<p class="text-secondary">Nenhuma tarefa ou prova pendente</p>' : ''}
             </div>
           </section>
         </div>
