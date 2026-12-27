@@ -120,3 +120,7 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 - Corrigido (v131): `saveData` recusava qualquer lista menor (excluir semestre do histórico falhava;
   remoções de matérias podiam não ficar salvas). Feedback escondido no Mentor.
 - Próximo: a resposta do Mentor mostra markdown cru (tabelas, ** e ###).
+- (v132, branch `mentor-ia-formatacao`, falta o OK do dono) Respostas da IA formatadas com `mdSafe`
+  (`utils.js`): chat do Mentor, chat flutuante, "o que fazer agora" e histórico. Histórico do Mentor
+  aparecia em ordem invertida; corrigido. Testado em Chromium 390px com resposta simulada.
+- A branch `melhorias-reformulacao` ficou para trás da `main`; partir sempre de `origin/main`.

@@ -188,6 +188,7 @@
         messages.insertBefore(sep, messages.firstChild);
 
         // Injeta mensagens antigas (últimas 10 para não sobrecarregar)
+        const anchor = sep.nextSibling; // ponto fixo: mantém a ordem da conversa
         const recent = history.slice(-10);
         recent.forEach(item => {
           const wrapper = document.createElement('div');
@@ -199,9 +200,15 @@
           const timeEl = document.createElement('small');
           timeEl.style.cssText = 'display:block;font-size:10px;color:var(--text-tertiary);margin-bottom:3px;';
           timeEl.textContent = ts;
-          contentEl.append(timeEl, document.createTextNode(String(item.content ?? '')));
+          const texto = String(item.content ?? '');
+          if (item.role === 'assistant') {
+            contentEl.innerHTML = mdSafe(texto);
+            contentEl.prepend(timeEl);
+          } else {
+            contentEl.append(timeEl, document.createTextNode(texto));
+          }
           wrapper.appendChild(contentEl);
-          messages.insertBefore(wrapper, sep.nextSibling);
+          messages.insertBefore(wrapper, anchor);
         });
       }
 
@@ -222,7 +229,8 @@
         muts.forEach(m => {
           m.addedNodes.forEach(node => {
             if (node.classList?.contains('message') && node.classList?.contains('assistant') && !node.classList?.contains('loading')) {
-              const content = node.querySelector('.message-content')?.textContent?.trim();
+              const el = node.querySelector('.message-content');
+              const content = (el?.dataset.raw || el?.textContent)?.trim();
               if (content && content !== 'Pensando...') addToIAHistory('assistant', content);
             }
           });

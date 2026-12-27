@@ -961,7 +961,8 @@ class StudyLifeControl {
             contentEl.className = 'message-content';
 
             if (role === 'assistant') {
-                contentEl.innerHTML = nl2brSafe(content);
+                contentEl.innerHTML = mdSafe(content);
+                contentEl.dataset.raw = content;
             } else {
                 contentEl.textContent = content;
             }
@@ -2060,7 +2061,7 @@ class StudyLifeControl {
         const modal = document.getElementById('modal-whats-now');
 
         if (modal) {
-            document.getElementById('whats-now-content').innerHTML = nl2brSafe(sugestao);
+            document.getElementById('whats-now-content').innerHTML = mdSafe(sugestao);
             modal.style.display = 'block';
         } else {
             showToast(sugestao, 'info');

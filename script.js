@@ -885,7 +885,7 @@
       node.className = `floating-ai-message ${role}`;
       if (role === 'assistant') {
         const memoryTag = options?.memoryTag ? `<div class="floating-ai-memory-chip"><i class="fas fa-brain"></i>${options.memoryTag}</div>` : '';
-        node.innerHTML = `${memoryTag}${nl2brSafe(content || 'Sem resposta agora.')}`;
+        node.innerHTML = `${memoryTag}${mdSafe(content || 'Sem resposta agora.')}`;
         const actions = Array.isArray(options?.actions) ? options.actions.filter(Boolean).slice(0, 4) : [];
         if (actions.length) {
           const wrap = document.createElement('div');

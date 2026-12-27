@@ -157,6 +157,58 @@ function nl2brSafe(text = '') {
     return escapeHtml(text).replace(/\n/g, '<br>');
 }
 
+// Markdown simples das respostas da IA (títulos, negrito, listas, tabelas, código).
+// O texto é escapado ANTES de qualquer marcação: nada que venha da IA vira HTML.
+function mdSafe(text = '') {
+    const inline = t => t
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[\s(])\*([^*\s](?:[^*]*[^*\s])?)\*(?=$|[\s).,;:!?])/g, '$1<em>$2</em>');
+    const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+    const isSep = l => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l || '') && l.includes('|');
+    const lines = escapeHtml(text).replace(/\r/g, '').split('\n');
+    let html = '', list = '';
+    const closeList = () => { if (list) { html += `</${list}>`; list = ''; } };
+
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        let m;
+        if (/^\s*```/.test(line)) {
+            closeList();
+            const code = [];
+            while (++i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i]);
+            html += `<pre>${code.join('\n')}</pre>`;
+        } else if (line.includes('|') && isSep(lines[i + 1])) {
+            closeList();
+            const head = cells(line);
+            let rows = '';
+            for (i += 2; i < lines.length && lines[i].includes('|'); i++) {
+                rows += `<tr>${cells(lines[i]).map(c => `<td>${c}</td>`).join('')}</tr>`;
+            }
+            i--;
+            html += `<div class="md-table"><table><thead><tr>${head.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+        } else if ((m = line.match(/^\s*#{1,6}\s+(.*)$/))) {
+            closeList();
+            html += `<div class="md-title">${inline(m[1])}</div>`;
+        } else if (/^\s*([-*_])\s*(\1\s*){2,}$/.test(line)) {
+            closeList();
+            html += '<hr>';
+        } else if ((m = line.match(/^\s*(?:([-*•])|(\d+)[.)])\s+(.*)$/))) {
+            const tag = m[2] ? 'ol' : 'ul';
+            if (list !== tag) { closeList(); html += tag === 'ol' ? `<ol start="${m[2]}">` : '<ul>'; list = tag; }
+            html += `<li>${inline(m[3])}</li>`;
+        } else if (!line.trim()) {
+            closeList();
+        } else {
+            closeList();
+            html += `<p>${inline(line)}</p>`;
+        }
+    }
+    closeList();
+    return `<div class="md">${html}</div>`;
+}
+window.mdSafe = mdSafe;
+
 function getToastIcon(type = 'success') {
     switch (type) {
         case 'success': return 'check-circle';

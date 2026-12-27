@@ -7264,3 +7264,15 @@ body.slc-cookie-open .login-container {
 
 /* No Mentor IA o botão de feedback cobria o campo de digitar. */
 body[data-view="mentor-ia"] #slc-feedback-btn, body[data-view="mentor-ia"] #slc-feedback-nudge { display: none !important; }
+
+/* Respostas da IA formatadas */
+.md{white-space:normal;overflow-wrap:anywhere}
+.md p,.md ul,.md ol,.md pre,.md .md-table,.md .md-title{margin:0 0 8px}
+.md>:last-child{margin-bottom:0}
+.md ul,.md ol{padding-left:20px}
+.md .md-title{font-weight:700;font-size:1.05em}
+.md hr{border:0;border-top:1px solid var(--border);margin:10px 0}
+.md pre{white-space:pre-wrap;padding:8px;border:1px solid var(--border);border-radius:8px}
+.md .md-table{overflow-x:auto}
+.md table{border-collapse:collapse;font-size:.92em}
+.md th,.md td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:normal;min-width:80px}
