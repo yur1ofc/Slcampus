@@ -177,13 +177,13 @@
       ['tarefas','fa-check-square','Tarefas'],['provas','fa-graduation-cap','Provas e trabalhos'],['calendario','fa-calendar-alt','Calendário'],['grade-horaria','fa-calendar-week','Grade Horária']
     ]},
     { label:'Aprender', items:[
-      ['materias','fa-book','Matérias'],['sessoes','fa-clock','Sessões de estudo'],['biblioteca','fa-layer-group','Biblioteca'],['mapa-aprendizado','fa-map','Mapa de aprendizado'],['foco','fa-bullseye','Modo Foco']
+      ['materias','fa-book','Matérias'],['estudar','fa-compass','Estudar'],['sessoes','fa-clock','Sessões de estudo'],['biblioteca','fa-layer-group','Biblioteca'],['mapa-aprendizado','fa-map','Mapa de aprendizado'],['foco','fa-bullseye','Modo Foco']
     ]},
     { label:'Acompanhar', items:[
       ['diario','fa-book-open','Diário'],['estatisticas','fa-chart-line','Estatísticas'],['grade-curricular','fa-sitemap','Grade curricular'],['previsao-notas','fa-chart-line','Notas e previsão'],['situacao-academica','fa-heartbeat','Situação acadêmica']
     ]},
     { label:'Conta', items:[
-      ['telegram','fa-telegram-plane','Telegram'],['perfil','fa-user','Perfil'],['configuracoes','fa-cog','Configurações'],['ajuda','fa-question-circle','Ajuda']
+      ['telegram','fa-telegram-plane','Telegram'],['perfil','fa-user','Perfil'],['configuracoes','fa-cog','Configurações'],['ajuda','fa-question-circle','Ajuda'],['__feedback','fa-comment-dots','Enviar feedback']
     ]}
   ];
 
@@ -218,7 +218,7 @@
     panel.innerHTML=`<div class="slc-mobile-more-backdrop" data-mobile-more-close></div><div class="slc-mobile-more-sheet" role="dialog" aria-modal="true"><div class="slc-mobile-more-head"><div><span>SL CAMPUS</span><h3>Mais funções</h3></div><button type="button" class="btn-icon" data-mobile-more-close aria-label="Fechar"><i class="fas fa-times"></i></button></div><div class="slc-mobile-more-content">${MOBILE_MORE_GROUPS.map(g=>`<section><h4>${g.label}</h4><div class="slc-mobile-more-grid">${g.items.map(([v,i,l])=>`<button type="button" data-mobile-more-view="${v}"><i class="fas ${i}"></i><span>${l}</span></button>`).join('')}</div></section>`).join('')}</div></div>`;
     document.body.appendChild(panel);
     panel.querySelectorAll('[data-mobile-more-close]').forEach(el=>el.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();closeMobileMore();}));
-    panel.querySelectorAll('[data-mobile-more-view]').forEach(el=>el.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();const view=el.dataset.mobileMoreView;closeMobileMore();navigate(view);}));
+    panel.querySelectorAll('[data-mobile-more-view]').forEach(el=>el.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();const view=el.dataset.mobileMoreView;closeMobileMore(); if(view==='__feedback') window.openFeedbackModal?.('menu'); else navigate(view);}));
     return panel;
   }
 
@@ -234,7 +234,7 @@
       b=document.createElement('nav');
       b.id='slc-product-bottom-nav';
       b.setAttribute('aria-label','Navegação principal');
-      b.innerHTML=`<button type="button" data-v="dashboard" aria-label="Início"><i class="fas fa-house"></i><span>Início</span></button><button type="button" data-v="estudar" aria-label="Estudar"><i class="fas fa-compass"></i><span>Estudar</span></button><button type="button" class="primary" data-v="foco" aria-label="Modo Foco"><i class="fas fa-play"></i><span>Foco</span></button><button type="button" data-v="mentor-ia" aria-label="Mentor IA"><i class="fas fa-robot"></i><span>Mentor</span></button><button type="button" data-v="__more" aria-label="Mais funções"><i class="fas fa-th-large"></i><span>Mais</span></button>`;
+      b.innerHTML=`<button type="button" data-v="dashboard" aria-label="Início"><i class="fas fa-house"></i><span>Início</span></button><button type="button" data-v="calendario" aria-label="Agenda"><i class="fas fa-calendar-alt"></i><span>Agenda</span></button><button type="button" data-v="tarefas" aria-label="Atividades"><i class="fas fa-check-square"></i><span>Atividades</span></button><button type="button" data-v="mentor-ia" aria-label="Mentor"><i class="fas fa-robot"></i><span>Mentor</span></button><button type="button" data-v="__more" aria-label="Mais funções"><i class="fas fa-th-large"></i><span>Mais</span></button>`;
       document.body.appendChild(b);
       b.querySelectorAll('button[data-v]').forEach(x=>{
         const go=(e)=>{

@@ -1,0 +1,86 @@
+# Continuar daqui (handoff entre sessões do Claude)
+
+## Como retomar
+1. Leia, nesta ordem: `CLAUDE.md`, `.claude/rules/`, `PROMPT-REFORMULACAO.md` e este arquivo.
+2. Trabalhe na branch `melhorias-reformulacao` (`git fetch origin && git switch melhorias-reformulacao`).
+3. Ao fim de cada etapa: commit pequeno, atualize este arquivo e faça push na mesma branch.
+
+## Regras combinadas com o dono
+- Falar em português do Brasil, simples e direto. Ele usa iPad.
+- Nunca enviar para `main` nem publicar em produção sem o OK explícito dele
+  (o que entra na `main` já vai para o site).
+- Decisão do dono (27/12): fazer TUDO na branch `melhorias-reformulacao` e publicar de uma vez no final.
+- Toda mudança em JS/HTML/CSS: subir `CACHE_VERSION` em `service-worker.js`.
+- Não dizer que algo foi testado se não foi.
+
+## Já feito
+- [x] (na `main`) "Finalizar Semestre" voltou a salvar: `saveAllData` não envia os campos
+      exclusivos do servidor. O dono confirmou que funciona.
+
+## Próximos passos (ordem sugerida; um por vez, em fatias pequenas)
+1. [x] (só na branch, falta o OK do dono) "Limpar todos os dados" preserva os campos do servidor.
+       Testado com banco simulado; NÃO testado no Firestore nem no navegador.
+2. [ ] (parcial) Auditoria (seção 2 do pedido): anotar abaixo os achados por gravidade.
+3. [ ] Navegação mobile e dashboard de prioridades (seção 3).
+4. [ ] Lembretes pelo Telegram e central de notificações (seção 5), aproveitando o que existe.
+5. [ ] Onboarding curto e importação de documento sem escolher o tipo (seções 4.4 e 7).
+6. [ ] Integração com o portal da universidade (seção 4.1). O dono é da UFOB (SIGAA), mas o
+       site é para o Brasil todo: arquitetura com um conector por portal, SIGAA primeiro. Não inventar API.
+7. [ ] Redesign visual e organização do CSS (seção 6).
+
+## Achados da auditoria (em andamento)
+Corrigido na branch (testado em Chromium 390px com Firebase FALSO):
+- Datas `AAAA-MM-DD` lidas como UTC: no Brasil ficavam 1 dia antes (`exam-study-popup.js`,
+  `dashboard-prioritario.js`, `ai-assistant.js`). Usar sempre `parseDateSafe`.
+- Aviso de prova empilhava sobre o tutorial e o aviso de cookies.
+
+- Tutorial no celular abria SEM TEXTO (barra inferior escondida por `modal-scroll-fix.js`); e o
+  aviso de cookies cobria a barra durante o tutorial.
+
+- **Login preso na landing** (já acontece na `main`): `window.app` era o `<div id="app">` quando o
+  Auth respondia antes do `app.js`. Corrigido com `esperarApp()` em `auth.js`. No teste: 2 a 3 de 6
+  aberturas antes, 12 de 12 depois. Prioridade para publicar.
+- Início: bloco "Próximos 7 dias" (`views.js` → `renderProximosPrazos`, usado em `launch-polish.js`,
+  que é o dashboard REAL; `views.js#renderDashboard` é substituído em tempo de execução).
+- Seletor de semestre só aparece com semestres arquivados; Feedback no celular foi para o menu Mais.
+
+A fazer (visto na tela, ainda não mexido):
+- (feito) Barra inferior agora é Início/Agenda/Atividades/Mentor/Mais; Estudar e Foco em Mais.
+  Falta o dono aprovar.
+- (feito; testado só o trecho isolado, não no app) O "+" some ao rolar para baixo e volta ao rolar para cima.
+- (feito, não testado no navegador) Tarefa sem data não mostra mais "• até" solto.
+- (feito, não testado no navegador) Card "Primeiros passos" agora segue o tema.
+- (conferido por leitura) `telegram-webhook.js` usa America/Sao_Paulo; não achei o erro de fuso ali.
+
+Testado no navegador falso: criar tarefa e prova; editar, concluir e excluir tarefa (ok).
+Lembretes do `api/send-reminders.js` já usam fuso de Brasília (-03:00 fixo; Acre/Amazonas diferem).
+
+Ainda não testado: importação, IA, Telegram, desktop, cadastro.
+
+Como testar: Playwright (Python) + servidor local; interceptar os scripts do Firebase (gstatic) com um
+stub em memória, remover `integrity` do `index.html` servido e usar `timezone_id='America/Bahia'`.
+
+## Limitações do ambiente da sessão anterior
+- Sem acesso à produção, ao Firebase ou às variáveis da Vercel.
+- O emulador do Firestore não baixou (rede bloqueada).
+
+## Auditoria por gravidade (27/12, parcial: leitura do código e buscas automáticas)
+
+**Alta**
+- Login preso na landing continua na `main` (corrigido só na branch). Publicar quando o dono aprovar.
+
+**Média**
+- `loadView` é envolvido por 16 arquivos: a ordem dos scripts muda o resultado e um ajuste pode
+  quebrar outro (ex.: o dashboard real está em `launch-polish.js`). Unificar aos poucos.
+- Peso: cerca de 1,8 MB de JS na raiz (sem compressão) e muitos scripts no `index.html`.
+  Falta medir o carregamento num celular.
+
+**Baixa**
+- 23 linhas com `alert`/`confirm`/`prompt` nativos (13 em `app.js`): trocar por avisos do app.
+- `ai-core.js` e `slc-modern.js` não são carregados pelo `index.html`: confirmar antes de remover.
+
+**Verificado sem problema aparente**
+- `node --check` passou nos JS; scripts do `index.html` estão no cache offline.
+- APIs de PDF (`blob-*`) exigem login e validam o caminho do usuário.
+
+**Ainda não auditado:** regras do Firestore, acessibilidade, importação, IA, Telegram, desktop, cadastro.

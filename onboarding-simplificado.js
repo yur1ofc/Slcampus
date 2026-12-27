@@ -108,31 +108,31 @@
       <div class="slc-checklist-item ${step.done ? 'slc-checklist-done' : ''}"
            data-step="${step.id}" data-view="${step.view}"
            style="display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;border-radius:8px;cursor:${step.done ? 'default' : 'pointer'};transition:background .15s;">
-        <div style="width:24px;height:24px;border-radius:50%;background:${step.done ? '#dcfce7' : '#f1f5f9'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-          <i class="${step.done ? 'fas fa-check' : step.icon}" style="font-size:.65rem;color:${step.done ? '#15803d' : '#475569'};"></i>
+        <div style="width:24px;height:24px;border-radius:50%;background:${step.done ? '#dcfce7' : 'var(--bg-tertiary)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="${step.done ? 'fas fa-check' : step.icon}" style="font-size:.65rem;color:${step.done ? '#15803d' : 'var(--text-secondary)'};"></i>
         </div>
         <div style="flex:1;min-width:0;">
-          <div style="font-size:.85rem;font-weight:500;color:${step.done ? '#475569' : '#1e293b'};${step.done ? 'text-decoration:line-through;' : ''}">${step.title}</div>
-          <div style="font-size:.75rem;color:#475569;">${step.desc}</div>
+          <div style="font-size:.85rem;font-weight:500;color:${step.done ? 'var(--text-secondary)' : 'var(--text-primary)'};${step.done ? 'text-decoration:line-through;' : ''}">${step.title}</div>
+          <div style="font-size:.75rem;color:var(--text-secondary);">${step.desc}</div>
         </div>
         ${!step.done ? '<i class="fas fa-arrow-right" style="color:#cbd5e1;font-size:.75rem;"></i>' : ''}
       </div>
     `).join('');
 
     return `
-      <div id="slc-onboarding-card" style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+      <div id="slc-onboarding-card" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;box-shadow:0 1px 4px rgba(0,0,0,.06);">
         <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
           <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#4f46e5);display:flex;align-items:center;justify-content:center;">
             <i class="fas fa-rocket" style="color:#fff;font-size:.9rem;"></i>
           </div>
           <div style="flex:1;">
-            <div style="font-size:.95rem;font-weight:600;color:#1e293b;">Primeiros passos</div>
-            <div style="font-size:.78rem;color:#475569;">${done} de ${total} concluídos</div>
+            <div style="font-size:.95rem;font-weight:600;color:var(--text-primary);">Primeiros passos</div>
+            <div style="font-size:.78rem;color:var(--text-secondary);">${done} de ${total} concluídos</div>
           </div>
-          <button id="slc-checklist-dismiss" style="background:none;border:none;color:#475569;cursor:pointer;font-size:.8rem;padding:4px;" title="Fechar">✕</button>
+          <button id="slc-checklist-dismiss" style="background:none;border:none;color:var(--text-secondary);cursor:pointer;font-size:.8rem;padding:4px;" title="Fechar">✕</button>
         </div>
 
-        <div style="background:#f1f5f9;border-radius:8px;height:6px;margin-bottom:1rem;overflow:hidden;">
+        <div style="background:var(--bg-tertiary);border-radius:8px;height:6px;margin-bottom:1rem;overflow:hidden;">
           <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#2563eb,#4f46e5);border-radius:8px;transition:width .4s;"></div>
         </div>
 
@@ -167,7 +167,7 @@
 
     // Clique nos itens: navega para a view
     wrapper.querySelectorAll('.slc-checklist-item:not(.slc-checklist-done)').forEach(item => {
-      item.addEventListener('mouseenter', () => { item.style.background = '#f8fafc'; });
+      item.addEventListener('mouseenter', () => { item.style.background = 'var(--bg-tertiary)'; });
       item.addEventListener('mouseleave', () => { item.style.background = ''; });
       item.addEventListener('click', () => {
         const view = item.dataset.view;
@@ -243,7 +243,7 @@
             wrapper.innerHTML = renderChecklistCard(data);
             // Re-bind events
             wrapper.querySelectorAll('.slc-checklist-item:not(.slc-checklist-done)').forEach(item => {
-              item.addEventListener('mouseenter', () => { item.style.background = '#f8fafc'; });
+              item.addEventListener('mouseenter', () => { item.style.background = 'var(--bg-tertiary)'; });
               item.addEventListener('mouseleave', () => { item.style.background = ''; });
               item.addEventListener('click', () => {
                 const v = item.dataset.view;

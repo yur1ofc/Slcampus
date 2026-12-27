@@ -7218,3 +7218,11 @@ body.slc-cookie-open .login-container {
 #tutorial-overlay .tutorial-card {
   border-radius: 16px !important;
 }
+
+/* No celular o feedback fica no menu Mais, sem cobrir o conteudo. */
+@media (max-width:768px){#slc-feedback-btn,#slc-feedback-nudge{display:none!important}}
+/* Dentro do cabecalho para ficar antes dos cartoes que outros scripts inserem depois dele. */
+.dashboard-header{flex-wrap:wrap}
+.dashboard-header .slc-prazos{flex:0 0 100%;width:100%;margin-top:12px;text-align:left}
+.slc-prazos li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.slc-prazos li small{display:block}

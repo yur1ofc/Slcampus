@@ -69,7 +69,16 @@ async function clearPresence() {
   } catch (_) {}
 }
 
+// O login pode ser confirmado antes de o app.js rodar. Nesse intervalo, window.app é o
+// <div id="app"> da página (acesso por id), e chamar init() nele derrubava o login.
+async function esperarApp() {
+  for (let i = 0; i < 300 && typeof window.app?.init !== 'function'; i++) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+}
+
 async function handleSignedInUser(user) {
+  await esperarApp();
   currentUser = user;
   // Conta a criação de conta no funil anônimo. O Firebase preenche
   // creationTime no cadastro; se a conta tem minutos de vida, é conta nova

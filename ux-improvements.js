@@ -469,6 +469,19 @@
     btn.onclick = () => toggleQuickMenu();
     document.body.appendChild(btn);
 
+    // No celular o "+" sai da frente ao rolar para baixo e volta ao rolar para cima.
+    const posicoes = new WeakMap();
+    document.addEventListener('scroll', (e) => {
+      const alvo = e.target === document ? document.scrollingElement : e.target;
+      const y = alvo.scrollTop;
+      const delta = y - (posicoes.get(alvo) || 0);
+      if (Math.abs(delta) < 8) return;
+      posicoes.set(alvo, y);
+      const esconder = delta > 0 && y > 40 && window.innerWidth <= 768;
+      btn.style.opacity = esconder ? '0' : '1';
+      btn.style.pointerEvents = esconder ? 'none' : 'auto';
+    }, { capture: true, passive: true });
+
     // Menu radial
     const menu = document.createElement('div');
     menu.id = 'slc-quick-menu';

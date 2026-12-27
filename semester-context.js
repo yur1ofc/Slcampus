@@ -134,7 +134,8 @@
         const ctx = app?._semesterContext;
         const currentSemester = parseInt(app?._semesterContext?.liveData?.user?.semestre || app?.data?.user?.semestre || 0, 10) || 0;
 
-        if (!archives.length && !currentSemester) {
+        // Sem semestres antigos não há o que escolher: não ocupar o topo da tela.
+        if (!archives.length && ctx?.type !== 'archived') {
             host.innerHTML = '';
             return;
         }

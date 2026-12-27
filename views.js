@@ -58,6 +58,36 @@ class ViewRenderer {
         `;
     }
 
+    // Provas e tarefas pendentes dos próximos 7 dias (e tarefas atrasadas), por data.
+    renderProximosPrazos() {
+        const atual = item => !this.app.isMateriaSemestrePassado?.(item.materia);
+        const montar = (lista, campo, view, rotulo) => (lista || [])
+            .filter(i => !i.concluida && i[campo] && atual(i))
+            .map(i => ({ titulo: i.titulo, materia: i.materia, dias: diasAte(i[campo]), view, rotulo }));
+        const itens = [
+            ...montar(this.app.data.exams, 'data', 'provas', 'Prova').filter(i => i.dias >= 0),
+            ...montar(this.app.data.tasks, 'dataLimite', 'tarefas', 'Tarefa')
+        ].filter(i => i.dias <= 7).sort((a, b) => a.dias - b.dias);
+        const quando = d => d < 0 ? 'atrasada' : d === 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias`;
+
+        return `
+            <div class="card slc-prazos">
+                <div class="card-header"><h3><i class="fas fa-calendar-check"></i> Próximos 7 dias</h3></div>
+                <div class="card-body">
+                    <ul class="item-list">
+                        ${itens.slice(0, 5).map(i => `
+                            <li role="button" tabindex="0" onclick="window.app.loadView('${i.view}')" onkeydown="if(event.key==='Enter')this.click()" style="cursor:pointer">
+                                <div><strong>${this.esc(i.titulo)}</strong><small>${i.rotulo} • ${this.esc(i.materia)}</small></div>
+                                <span class="tag ${i.dias <= 1 ? 'high' : ''}">${quando(i.dias)}</span>
+                            </li>
+                        `).join('')}
+                        ${!itens.length ? '<li>Nada com prazo nesta semana. Quando surgir uma prova ou trabalho, cadastre em Atividades.</li>' : ''}
+                    </ul>
+                    ${itens.length > 5 ? `<small>Mais ${itens.length - 5} na agenda.</small>` : ''}
+                </div>
+            </div>`;
+    }
+
     renderDashboard() {
         const hoje = new Date();
         const alerts = this.app.generateAlerts();
@@ -749,7 +779,7 @@ class ViewRenderer {
                                 <li class="task-list-item">
                                     <div class="task-list-content">
                                         <strong>${this.esc(t.titulo)}</strong>
-                                        <small>${this.esc(t.materia)} • até ${formatarData(t.dataLimite)}</small>
+                                        <small>${this.esc(t.materia)}${t.dataLimite ? ` • até ${formatarData(t.dataLimite)}` : ''}</small>
                                     </div>
                                     <div class="task-list-actions" style="display:flex; gap:8px;">
                                         <span class="tag ${this.esc(t.prioridade)}">${this.esc(t.prioridade)}</span>
