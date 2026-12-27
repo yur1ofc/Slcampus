@@ -121,6 +121,7 @@
 
     return `
       <div id="slc-onboarding-card" style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1.25rem;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+        <button type="button" class="btn-primary" style="width:100%;margin-bottom:1rem;" onclick="window.SLCDocumento?.abrir()"><i class="fas fa-file-arrow-up"></i> Enviar grade, horário ou histórico</button>
         <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
           <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#4f46e5);display:flex;align-items:center;justify-content:center;">
             <i class="fas fa-rocket" style="color:#fff;font-size:.9rem;"></i>

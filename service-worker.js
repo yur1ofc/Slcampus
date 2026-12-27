@@ -9,7 +9,7 @@
 // navegador não reinstala o SW e o cache-first serve os arquivos antigos
 // para sempre (o STATIC_CACHE pré-cacheado na instalação nunca é atualizado
 // por conta própria — só a activate com nome de cache novo o substitui).
-const CACHE_VERSION = 'slc-v125-entrada-cores-do-logo';
+const CACHE_VERSION = 'slc-v127-enviar-documento';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -65,6 +65,7 @@ const STATIC_ASSETS = [
   './smart-habits.js',
   './onboarding-simplificado.js',
   './schedule-ia-import.js',
+  './smart-import.js',
   './subjects-curriculum-sync.js',
   './grade-structure-modal.js',
   './grade-ia-import.js',

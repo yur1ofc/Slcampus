@@ -492,6 +492,7 @@
     `;
 
     const items = [
+      { icon: 'fa-file-arrow-up', label: 'Documento', action: () => window.SLCDocumento?.abrir(), color: '#7c3aed' },
       { icon: 'fa-clock',        label: 'Sessão',  action: () => goTo('sessoes'),  color: 'var(--accent-secondary)' },
       { icon: 'fa-tasks',        label: 'Tarefa',  action: () => goTo('tarefas'),  color: 'var(--accent-warning)' },
       { icon: 'fa-graduation-cap', label: 'Prova', action: () => goTo('provas'),   color: '#ef4444' },

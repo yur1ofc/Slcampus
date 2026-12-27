@@ -410,6 +410,8 @@ REGRAS CRÍTICAS:
         </div>`;
     }
 
+    window.SLCHistorico = { importar: () => renderSigaaImporter(window.app) };
+
     function renderSigaaImporter(app) {
         injectStyles(); closeOverlay();
         const overlay = document.createElement('div'); overlay.className='hist-overlay';

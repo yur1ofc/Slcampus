@@ -96,3 +96,18 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
   Esperando o OK dele antes de mudar.
 - Página inicial e login agora usam azul e roxo do logo e seguem o tema claro/escuro (`landing.css`).
   Topo do iPhone confirmado pelo dono. Falta publicar e ele aprovar o visual.
+
+## Auditoria: regras de acesso e catálogo (27/12)
+- `firestore.rules` e `storage.rules` lidas: cada um só acessa os próprios dados; contadores e presença
+  só no servidor. Não confirmado se a versão publicada no Firebase é a mesma do repositório.
+- Corrigido (falta publicar): o catálogo compartilhado levava as observações pessoais; texto e id
+  vindos do catálogo agora são filtrados. Contribuições antigas continuam como estão no banco.
+- Baixa: qualquer conta logada cria o primeiro catálogo de um curso; sem limite de envios de
+  feedback/contribuições.
+- Visual e topo publicados e aprovados pelo dono.
+
+## Primeiro acesso e importação (27/12)
+- Novo `smart-import.js`: um só "Enviar documento" (menu "+" e card "Primeiros passos"). Usa 1 uso
+  de IA a mais da cota diária para identificar. Testado com IA e importadores SIMULADOS.
+- Falta: encurtar o assistente de cadastro (`setup-wizard.js`) e ler calendário/plano de ensino.
+- O dono envia os arquivos pelo site do GitHub direto na `main` (publica na hora).
