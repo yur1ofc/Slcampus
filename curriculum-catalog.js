@@ -194,7 +194,21 @@
 
   function neutralizeForCatalog(item) {
     const n = normalizeCurriculumItem(item);
-    return { ...n, status: neutralStatus(), editadoPeloUsuario: false };
+    // O catálogo é texto de outros usuários: sem marcação HTML e com id seguro.
+    // Observações são anotações pessoais e nunca vão para o catálogo.
+    const limpo = v => String(v ?? '').replace(/[<>]/g, '');
+    return {
+      ...n,
+      id: /^[\w-]{1,64}$/.test(String(n.id)) ? n.id : uid(),
+      nome: limpo(n.nome),
+      codigo: limpo(n.codigo),
+      semestre: limpo(n.semestre),
+      tipo: limpo(n.tipo).replace(/["'`]/g, ''),
+      prerequisitosLista: n.prerequisitosLista.map(limpo),
+      observacoes: '',
+      status: neutralStatus(),
+      editadoPeloUsuario: false
+    };
   }
 
   function preferStatus(a, b) {

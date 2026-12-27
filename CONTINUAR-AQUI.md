@@ -84,3 +84,24 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 - APIs de PDF (`blob-*`) exigem login e validam o caminho do usuário.
 
 **Ainda não auditado:** regras do Firestore, acessibilidade, importação, IA, Telegram, desktop, cadastro.
+
+## Depois da publicação (27/12)
+- A branch foi publicada (PR #1). O dono testou login, conta nova e uso geral: ok.
+- Corrigido na branch, falta publicar: tarefas e provas salvam em segundo plano (`database.js`);
+  janelas no celular sem deslize lateral (`style.css`). Testado só com simulação, não no app real.
+- Publicado: salvar rápido e janelas sem deslize (dono confirmou). Falta confirmar no iPhone:
+  topo embaçado no app instalado, janela cortada à direita e campo de data baixo (`style.css`).
+- Topo no iPhone ficou com faixa preta dupla na v123; corrigido (falta publicar e confirmar).
+- Visual: o dono pediu opinião. Sugestão feita: uma identidade só (azul/roxo do logo, claro e escuro).
+  Esperando o OK dele antes de mudar.
+- Página inicial e login agora usam azul e roxo do logo e seguem o tema claro/escuro (`landing.css`).
+  Topo do iPhone confirmado pelo dono. Falta publicar e ele aprovar o visual.
+
+## Auditoria: regras de acesso e catálogo (27/12)
+- `firestore.rules` e `storage.rules` lidas: cada um só acessa os próprios dados; contadores e presença
+  só no servidor. Não confirmado se a versão publicada no Firebase é a mesma do repositório.
+- Corrigido (falta publicar): o catálogo compartilhado levava as observações pessoais; texto e id
+  vindos do catálogo agora são filtrados. Contribuições antigas continuam como estão no banco.
+- Baixa: qualquer conta logada cria o primeiro catálogo de um curso; sem limite de envios de
+  feedback/contribuições.
+- Visual e topo publicados e aprovados pelo dono.
