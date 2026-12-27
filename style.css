@@ -7235,3 +7235,18 @@ body.slc-cookie-open .login-container {
     .modal-content input:not([type="checkbox"]):not([type="radio"]), .modal-content select, .modal-content textarea { width: 100%; box-sizing: border-box; font-size: 16px; }
     .modal-content input[type="date"], .modal-content input[type="time"], .modal-content input[type="datetime-local"] { -webkit-appearance: none; appearance: none; display: block; }
 }
+
+/* iPhone, app na tela inicial: nada fica por baixo da barra de status.
+   Fora do app instalado env(safe-area-inset-top) vale 0 e nada muda. */
+@media (display-mode: standalone) {
+    html::after { content: ""; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg-primary); z-index: 2147483647; pointer-events: none; }
+    body { padding-top: env(safe-area-inset-top, 0px); }
+    .content-header, .slc-mobile-more-head { top: env(safe-area-inset-top, 0px) !important; }
+    .sidebar, .modal, #slc-mobile-more { padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box; }
+}
+
+/* Janela centralizada no celular e campo de data com a mesma altura dos outros. */
+@media (max-width: 768px) {
+    .modal .modal-content { width: calc(100% - 24px) !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box; }
+    .modal .modal-content input[type="date"], .modal .modal-content input[type="time"], .modal .modal-content input[type="datetime-local"] { min-height: 48px; }
+}

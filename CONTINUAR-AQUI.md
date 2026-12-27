@@ -89,3 +89,5 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
 - A branch foi publicada (PR #1). O dono testou login, conta nova e uso geral: ok.
 - Corrigido na branch, falta publicar: tarefas e provas salvam em segundo plano (`database.js`);
   janelas no celular sem deslize lateral (`style.css`). Testado só com simulação, não no app real.
+- Publicado: salvar rápido e janelas sem deslize (dono confirmou). Falta confirmar no iPhone:
+  topo embaçado no app instalado, janela cortada à direita e campo de data baixo (`style.css`).
