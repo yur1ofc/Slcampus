@@ -48,9 +48,9 @@ A fazer (visto na tela, ainda não mexido):
 - (feito) Barra inferior agora é Início/Agenda/Atividades/Mentor/Mais; Estudar e Foco em Mais.
   Falta o dono aprovar.
 - O botão flutuante "+" ainda cobre um pouco do conteúdo no celular.
-- Tarefa sem data mostra "• até" solto.
-- Card "Primeiros passos" é branco no tema escuro.
-- Conferir se o `api/` (Telegram/cron) tem o mesmo erro de fuso.
+- (feito, não testado no navegador) Tarefa sem data não mostra mais "• até" solto.
+- (feito, não testado no navegador) Card "Primeiros passos" agora segue o tema.
+- (conferido por leitura) `telegram-webhook.js` usa America/Sao_Paulo; não achei o erro de fuso ali.
 
 Testado no navegador falso: criar tarefa e prova; editar, concluir e excluir tarefa (ok).
 Lembretes do `api/send-reminders.js` já usam fuso de Brasília (-03:00 fixo; Acre/Amazonas diferem).

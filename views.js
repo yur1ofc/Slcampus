@@ -779,7 +779,7 @@ class ViewRenderer {
                                 <li class="task-list-item">
                                     <div class="task-list-content">
                                         <strong>${this.esc(t.titulo)}</strong>
-                                        <small>${this.esc(t.materia)} • até ${formatarData(t.dataLimite)}</small>
+                                        <small>${this.esc(t.materia)}${t.dataLimite ? ` • até ${formatarData(t.dataLimite)}` : ''}</small>
                                     </div>
                                     <div class="task-list-actions" style="display:flex; gap:8px;">
                                         <span class="tag ${this.esc(t.prioridade)}">${this.esc(t.prioridade)}</span>
