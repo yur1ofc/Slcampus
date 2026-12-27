@@ -9,6 +9,7 @@
 - Falar em português do Brasil, simples e direto. Ele usa iPad.
 - Nunca enviar para `main` nem publicar em produção sem o OK explícito dele
   (o que entra na `main` já vai para o site).
+- Decisão do dono (27/12): fazer TUDO na branch `melhorias-reformulacao` e publicar de uma vez no final.
 - Toda mudança em JS/HTML/CSS: subir `CACHE_VERSION` em `service-worker.js`.
 - Não dizer que algo foi testado se não foi.
 
@@ -23,8 +24,8 @@
 3. [ ] Navegação mobile e dashboard de prioridades (seção 3).
 4. [ ] Lembretes pelo Telegram e central de notificações (seção 5), aproveitando o que existe.
 5. [ ] Onboarding curto e importação de documento sem escolher o tipo (seções 4.4 e 7).
-6. [ ] Integração com o portal da universidade (seção 4.1). Antes, PERGUNTAR ao dono qual é a
-       universidade e qual portal/AVA ela usa. Não inventar API.
+6. [ ] Integração com o portal da universidade (seção 4.1). O dono é da UFOB (SIGAA), mas o
+       site é para o Brasil todo: arquitetura com um conector por portal, SIGAA primeiro. Não inventar API.
 7. [ ] Redesign visual e organização do CSS (seção 6).
 
 ## Achados da auditoria
