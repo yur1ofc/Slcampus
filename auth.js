@@ -239,7 +239,7 @@ async function logout() {
       try { localStorage.removeItem(`slc-backup:${uid}`); } catch (_) {}
       // Históricos antigos não são escopados por UID; limpe-os ao sair para
       // evitar que dados de uma conta apareçam na próxima sessão neste dispositivo.
-      try { localStorage.removeItem('slc-ia-history'); } catch (_) {}
+      try { localStorage.removeItem('slc-ia-history'); localStorage.removeItem('slc-ia-history-v2'); } catch (_) {}
       try { localStorage.removeItem('slc-briefing'); } catch (_) {}
     }
     window.showToast?.('Desconectado com sucesso', 'success');
