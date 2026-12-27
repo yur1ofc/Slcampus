@@ -145,7 +145,8 @@
   // ═══════════════════════════════════════════════════════════════
   // 2. HISTÓRICO PERSISTENTE DO MENTOR IA
   // ═══════════════════════════════════════════════════════════════
-  const IA_HISTORY_KEY = 'slc-ia-history';
+  // v2: o formato antigo foi salvo sem quebras de linha e não tem como ser reformatado.
+  const IA_HISTORY_KEY = 'slc-ia-history-v2';
   const MAX_HISTORY = 30;
 
   function loadIAHistory() {
