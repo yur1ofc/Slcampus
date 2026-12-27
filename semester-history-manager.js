@@ -338,7 +338,7 @@ REGRAS CRÍTICAS:
             const raw = rawPeriods.find(p => String(p?.periodo || '').trim() === periodo) || {};
             const subjects = (Array.isArray(raw.disciplinas) ? raw.disciplinas : [])
                 .filter(s => s && s.nome && String(s.nome).trim() && !/^ENADE$/i.test(String(s.nome).trim()))
-                .map(s => subjectFromCatalog(app, s, periodOrdinal(periods, periodo), normalizeAiStatus(s.situacao), s.notaFinal));
+                .map(s => subjectFromCatalog(app, s, periodOrdinal(periods, periodo), normalizeAiStatus(s.situacao || s.status), s.notaFinal));
             return { numero: periodOrdinal(periods, periodo), periodo, subjects };
         }).filter(g => g.subjects.length);
     }
@@ -430,7 +430,7 @@ REGRAS CRÍTICAS:
           <div class="hist-kpis"><div class="hist-kpi"><small>Períodos encontrados</small><strong>${groups.length}</strong></div><div class="hist-kpi"><small>Disciplinas</small><strong>${groups.reduce((n,g)=>n+g.subjects.length,0)}</strong></div><div class="hist-kpi"><small>Semestre atual</small><strong>${currentSem ? currentSem+'º' : 'não definido'}</strong></div></div>
           ${currentPeriod ? `<label class="hist-note" style="display:flex;gap:10px;align-items:center;cursor:pointer;margin-bottom:10px"><input type="checkbox" id="sigaa-terminado" ${terminado ? 'checked' : ''} style="width:20px;height:20px;flex-shrink:0"><span>Já terminei o ${esc(currentPeriod)} (salvar tudo no histórico)</span></label>` : ''}
           <div class="hist-note">${terminado ? `Todos os períodos vão para o histórico. As matérias do seu semestre atual não mudam.` : currentPeriod ? `<strong>${esc(currentPeriod)}</strong> foi identificado como período em andamento. ${currentSem ? `Ele será associado ao seu ${currentSem}º semestre atual e não será criado como histórico.` : 'O SLC não vai criar um semestre atual automaticamente; você poderá confirmar isso depois.'}` : 'Nenhum período em andamento foi identificado com segurança. O SLC não criará um semestre atual automaticamente.'}</div>
-          <div class="hist-grid">${groups.map(g => `<div class="hist-card"><div class="hist-card-top"><div><h3>${g.numero}º semestre — ${esc(g.periodo)}</h3><div class="hist-card-meta">${currentPeriod === g.periodo && !terminado ? 'Atual detectado' : 'Será salvo no histórico'}</div></div><span class="hist-badge">${g.subjects.length} matéria(s)</span></div><div class="hist-subjects">${g.subjects.map(s => `<div class="hist-subject-row"><span>${esc(s.nome)}${s.codigo ? ` <small>${esc(s.codigo)}</small>` : ''}</span><small>${s.notaFinal ?? '—'} • ${s.status}</small></div>`).join('')}</div></div>`).join('')}</div>
+          <div class="hist-grid">${groups.map(g => `<div class="hist-card"><div class="hist-card-top"><div><h3>${g.numero}º semestre — ${esc(g.periodo)}</h3><div class="hist-card-meta">${currentPeriod === g.periodo && !terminado ? 'Atual detectado' : 'Será salvo no histórico'}</div></div><span class="hist-badge">${g.subjects.length} matéria(s)</span></div><div class="hist-subjects">${g.subjects.map(s => `<div class="hist-subject-row"><span>${esc(s.nome)}${s.codigo ? ` <small>${esc(s.codigo)}</small>` : ''}</span><small>${s.notaFinal ?? '—'} • ${terminado && g.periodo === currentPeriod && (s.status === 'cursando' || s.semResultado) ? `<select data-resultado="${esc(s.id)}" aria-label="Como terminou ${esc(s.nome)}" style="font-size:16px;max-width:150px"><option value="cursando">sem nota ainda</option><option value="concluida"${s.status === 'concluida' ? ' selected' : ''}>passei</option><option value="reprovada"${s.status === 'reprovada' ? ' selected' : ''}>reprovei</option></select>` : s.status}</small></div>`).join('')}</div></div>`).join('')}</div>
         </div>`;
     }
 
@@ -441,7 +441,7 @@ REGRAS CRÍTICAS:
         const overlay = document.createElement('div'); overlay.className='hist-overlay';
         overlay.innerHTML=`<div class="hist-modal"><div class="hist-head"><div><h2><i class="fas fa-file-pdf"></i> Importar histórico completo</h2><p>Envie o PDF oficial do SIGAA. A IA identifica os períodos, matérias, notas, reprovações e o que está sendo cursado agora.</p></div><button class="hist-close" type="button">&times;</button></div><div class="hist-body">
           <div class="hist-field"><label>PDF do histórico escolar</label><input id="sigaa-file" type="file" accept="application/pdf,.pdf" style="width:100%;box-sizing:border-box;padding:12px;border:1px dashed var(--border,#2d3a4f);border-radius:12px;background:var(--bg-primary,#0a0f1f);color:inherit"></div>
-          <div class="hist-note">O arquivo é enviado para o mesmo módulo de IA que já existe no SLCampus. Antes de salvar, você verá exatamente quais períodos vão para o histórico e qual período será associado ao semestre atual. Nada é aplicado antes da confirmação.</div>
+          <div class="hist-note">O PDF original do SIGAA é lido pelo próprio SLCampus; outros formatos vão para a IA. Antes de salvar, você verá exatamente quais períodos vão para o histórico e qual período será associado ao semestre atual. Nada é aplicado antes da confirmação.</div>
           <div id="sigaa-ai-status" style="margin-top:14px"></div><div id="sigaa-ai-preview" style="margin-top:14px"></div>
           <details style="margin-top:16px"><summary style="cursor:pointer;color:var(--text-secondary,#94a3b8)">Alternativa: colar texto do SIGAA</summary><div class="hist-field" style="margin-top:10px"><textarea id="sigaa-text" style="min-height:180px" placeholder="Cole o texto da seção Componentes Curriculares Cursados/Cursando..."></textarea></div><button class="hist-btn" id="sigaa-text-analyze" type="button">Analisar texto sem IA</button></details>
         </div><div class="hist-footer"><button class="hist-btn" id="sigaa-cancel">Cancelar</button><div class="hist-footer-right"><button class="hist-btn primary" id="sigaa-ai-analyze" disabled><i class="fas fa-wand-magic-sparkles"></i> Analisar PDF com IA</button><button class="hist-btn primary" id="sigaa-import-btn" disabled><i class="fas fa-check"></i> Confirmar importação</button></div></div></div>`;
@@ -454,6 +454,11 @@ REGRAS CRÍTICAS:
             caixa.innerHTML = renderAiHistoryPreview(app,groups,currentPeriod,meta,terminado);
             const marca = caixa.querySelector('#sigaa-terminado');
             if (marca) marca.onchange = () => { terminado = marca.checked; mostrarPrevia(meta); };
+            // O SIGAA pode demorar a lançar o resultado: o aluno informa aqui.
+            caixa.querySelectorAll('[data-resultado]').forEach(campo => campo.onchange = () => {
+                const materia = groups.find(g => g.periodo === currentPeriod)?.subjects.find(s => String(s.id) === campo.dataset.resultado);
+                if (materia) { materia.status = campo.value; materia.semResultado = true; }
+            });
         };
         const jaAcabou = () => {
             const grupo = groups.find(g=>g.periodo===currentPeriod);

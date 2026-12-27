@@ -45,3 +45,4 @@ Playwright (Python) + `python -m http.server 4173`; interceptar os scripts do Fi
 stub em memória, remover `integrity` do `index.html` servido, `timezone_id='America/Bahia'`.
 Sem acesso à produção, ao Firebase nem às variáveis da Vercel. O stub não fica no repositório: recriar.
 - v136: rótulos para leitor de tela nos campos e no botão de enviar do Mentor (verificado nas telas e modais principais; não é uma auditoria completa de acessibilidade).
+- v137: atestado de matrícula e histórico do SIGAA/UFOB em PDF são lidos sem IA (`api/_lib/ai-core.js`). Testado com documentos reais, no Chromium, com login e banco simulados. Falta conferir no site. Não testado: outras universidades, Telegram, foto/print. A lista de obrigatórias pendentes do histórico ainda não é importada.

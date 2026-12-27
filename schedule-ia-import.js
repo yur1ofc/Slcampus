@@ -306,6 +306,7 @@ Quando encontrar esse formato:
                         <p style="margin:.2rem 0 0;font-size:.78rem;opacity:.85;">Nada é aplicado até você confirmar.</p>
                     </div>
                     <div style="padding:1.2rem 1.4rem;overflow-y:auto;flex:1;">
+                        ${diff.periodoFim && new Date(diff.periodoFim + 'T23:59:59') < new Date() ? `<p role="alert" style="margin:0 0 1rem;padding:.65rem .8rem;background:#fef3c7;color:#92400e;border-radius:8px;font-size:.82rem;">Este atestado é do ${escapeHtml(diff.periodo)}, que terminou em ${escapeHtml(diff.periodoFim.split('-').reverse().join('/'))}. Turmas já encerradas pelo professor podem não aparecer nele.</p>` : ''}
                         ${diff.unmatchedSubjects.length ? `<h4 style="font-size:.85rem;margin:.2rem 0 .4rem;color:#d97706;">Matérias novas encontradas</h4><ul style="list-style:none;padding:0;margin:0 0 1rem;">${unmatchedRows}</ul>` : ''}
                         ${diff.added.length ? `<h4 style="font-size:.85rem;margin:.2rem 0 .4rem;color:#16a34a;">+ ${diff.added.length} aula(s) nova(s)</h4><ul style="list-style:none;padding:0;margin:0 0 1rem;">${addedRows}</ul>` : ''}
                         ${diff.updated.length ? `<h4 style="font-size:.85rem;margin:.2rem 0 .4rem;color:#1a73e8;">${diff.updated.length} aula(s) com horário/sala/professor atualizado</h4><ul style="list-style:none;padding:0;margin:0 0 1rem;">${updatedRows}</ul>` : ''}
@@ -503,6 +504,8 @@ Quando encontrar esse formato:
                 if (!prepared.length) throw new Error('Não consegui identificar dia/horário válidos nas aulas encontradas.');
 
                 const diff = computeScheduleDiff(app, prepared);
+                diff.periodo = result.periodo;
+                diff.periodoFim = result.periodoFim;
                 modal.remove();
 
                 const decision = await showDiffModal(app, diff);
