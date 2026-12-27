@@ -91,3 +91,6 @@ stub em memória, remover `integrity` do `index.html` servido e usar `timezone_i
   janelas no celular sem deslize lateral (`style.css`). Testado só com simulação, não no app real.
 - Publicado: salvar rápido e janelas sem deslize (dono confirmou). Falta confirmar no iPhone:
   topo embaçado no app instalado, janela cortada à direita e campo de data baixo (`style.css`).
+- Topo no iPhone ficou com faixa preta dupla na v123; corrigido (falta publicar e confirmar).
+- Visual: o dono pediu opinião. Sugestão feita: uma identidade só (azul/roxo do logo, claro e escuro).
+  Esperando o OK dele antes de mudar.
