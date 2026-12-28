@@ -32,10 +32,14 @@ module.exports=async function handler(req,res){
 
     // Documentos do SIGAA em PDF são lidos aqui mesmo: sem IA, sem gastar cota.
     const isSchedule=/\"aulas\"\s*:/.test(requestPromptText);
-    if(!built.hasImage && built.pdfChunks?.length && (isClassify||isSchedule)){
+    const isCalendar=/\"eventos\"\s*:/.test(requestPromptText);
+    if(!built.hasImage && built.pdfChunks?.length && (isClassify||isSchedule||isCalendar)){
       const pdfText=built.pdfChunks.join('\n\n');
       const matricula=AI.parseSigaaEnrollmentText(pdfText);
-      const answer=isSchedule ? matricula
+      const calendario=AI.parseAcademicCalendarText(pdfText);
+      const answer=isCalendar ? calendario
+        : isSchedule ? matricula
+        : calendario ? {tipo:'calendario'}
         : matricula ? {tipo:'horario'}
         : AI.parseSigaaHistoryText(pdfText).periodos.length ? {tipo:'historico'} : null;
       if(answer){
