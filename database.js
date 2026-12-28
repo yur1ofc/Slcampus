@@ -17,6 +17,7 @@ const DEFAULT_APP_DATA = () => ({
     curriculum: [],
     extraCourses: [],
     attendance: {},
+    academicEvents: [],
     // Assinaturas de push (uma por navegador/dispositivo onde o usuário
     // ativou "Ativar alarmes de estudo") e registro do que já foi
     // notificado, pra api/send-reminders.js não mandar o mesmo lembrete
