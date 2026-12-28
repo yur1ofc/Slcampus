@@ -105,9 +105,10 @@ function notifyDataSaved(fields = []) {
     }
 }
 
-// Tarefas e provas aparecem na tela na hora e são gravadas em segundo plano,
+// As listas aparecem atualizadas na tela na hora e são gravadas em segundo plano,
 // uma de cada vez. Se a gravação falhar, a mudança é desfeita e o app avisa.
-const COLECOES_RAPIDAS = ['tasks', 'exams'];
+const COLECOES_RAPIDAS = ['tasks', 'exams', 'subjects', 'sessions', 'materials', 'grades',
+    'learningMap', 'classSchedule', 'curriculum', 'extraCourses'];
 let filaDeGravacao = Promise.resolve();
 let gravacoesPendentes = 0;
 const listasDoServidor = {};
@@ -123,6 +124,7 @@ function gravarEmSegundoPlano(user, collection, mudar, desfazer) {
     window.app.data[collection] = mudar(window.app.data[collection]);
     saveLocalBackup(user.uid, window.app.data);
     gravacoesPendentes++;
+    const encerrarAviso = window.slcOcupado?.('Salvando…');
 
     filaDeGravacao = filaDeGravacao.then(async () => {
         try {
@@ -135,6 +137,10 @@ function gravarEmSegundoPlano(user, collection, mudar, desfazer) {
                 tx.set(ref, { [collection]: gravada }, { merge: true });
             });
             listasDoServidor[collection] = gravada;
+            // Registra só o que este aparelho mudou, para saveData não confundir
+            // a mudança com conflito nem apagar o que chegou por outro caminho.
+            const vista = window.app.__lastSyncedData?.[collection];
+            if (Array.isArray(vista)) window.app.__lastSyncedData[collection] = JSON.parse(JSON.stringify(mudar(vista)));
             notifyDataSaved([collection]);
         } catch (error) {
             console.error(`[SLC] Erro ao gravar "${collection}":`, String(error?.code), String(error?.message));
@@ -146,6 +152,7 @@ function gravarEmSegundoPlano(user, collection, mudar, desfazer) {
                 window.showToast?.('Não foi possível salvar. A mudança foi desfeita.', 'error');
             }
         } finally {
+            encerrarAviso?.();
             gravacoesPendentes--;
             // Com a fila vazia, adota o que veio do servidor (inclui o Telegram).
             if (gravacoesPendentes === 0) {
@@ -234,6 +241,7 @@ const dbService = {
 
         try {
             if (window.showLoading) window.showLoading();
+            await filaDeGravacao;
 
             const dataToSave = dataOverride || window.app?.data || DEFAULT_APP_DATA();
             const payload = { ...dataToSave };
@@ -263,12 +271,14 @@ const dbService = {
         const user = auth.currentUser;
         if (!user) return false;
 
+        const encerrarAviso = window.slcOcupado?.('Salvando…');
         try {
             // Transactional writes prevent two browser tabs/devices from silently
             // overwriting a newer scalar field. Array mutations are handled by
             // addItem/updateItem/removeItem below, which operate on the latest
             // transaction snapshot.
-            await db.runTransaction(async tx => {
+            // Entra na mesma fila das outras gravações: uma de cada vez, na ordem.
+            const passo = filaDeGravacao.then(() => db.runTransaction(async tx => {
                 const ref = db.collection('users').doc(user.uid);
                 const snap = await tx.get(ref);
                 const serverData = snap.exists ? snap.data()?.[field] : undefined;
@@ -278,7 +288,9 @@ const dbService = {
                     throw Object.assign(new Error('Conflito de sincronização; versão do servidor preservada.'), { code: 'slc/sync-conflict' });
                 }
                 tx.set(ref, { [field]: data }, { merge: true });
-            });
+            }));
+            filaDeGravacao = passo.catch(() => {});
+            await passo;
 
             if (window.app?.data) {
                 window.app.data[field] = data;
@@ -295,6 +307,8 @@ const dbService = {
             if (window.updateSyncStatus) window.updateSyncStatus(false);
             if (window.showToast) window.showToast('Erro ao salvar', 'error');
             return false;
+        } finally {
+            encerrarAviso?.();
         }
     },
 
