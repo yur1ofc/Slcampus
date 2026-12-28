@@ -484,6 +484,41 @@ function parseSigaaEnrollmentText(text){
   return {aulas,periodo:periodo?.[1]||'',periodoFim:periodo?`${periodo[4]}-${periodo[3]}-${periodo[2]}`:''};
 }
 
+// Agenda acadêmica em PDF (formato UFOB): linhas "público, datas, descrição".
+// Só entram as linhas para estudantes e para toda a universidade.
+function parseAcademicCalendarText(text){
+  const lines=String(text||'').split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  if(!lines.some(l=>/AGENDA ACAD[ÊE]MICA/i.test(l))) return null;
+  const row=/(?:^| )(UFOB|Estudantes) ((?:Até |A partir (?:de )?)?\d{2}[\d\/]*(?: ?(?:a|até) \d{2}[\d\/]*)?)(?: (.*))?$/;
+  const iso=(d,m,a)=>`${a}-${m}-${d}`;
+  const eventos=[];
+  lines.forEach((line,i)=>{
+    const m=line.match(row); if(!m) return;
+    const partes=m[2].replace(/^(Até|A partir( de)?) /,'').split(/ ?(?:a|até) /);
+    const ultima=partes[partes.length-1].match(/^(\d{2})\/(\d{2})\/(?:\d{2}\/)?(\d{4})$/);
+    if(!ultima) return;
+    const [,d2,m2,ano]=ultima;
+    const p=partes[0].match(/^(\d{2})(?:\/(\d{2}))?(?:\/(\d{4}))?$/);
+    let inicio=partes.length>1 && p ? iso(p[1],p[2]||m2,p[3]||ano) : iso(d2,m2,ano);
+    let fim=partes.length>1 ? iso(d2,m2,ano) : '';
+    let titulo=(m[3]||'').trim();
+    // Descrição que continua na linha de baixo (parêntese aberto ou frase cortada).
+    const prox=lines[i+1]||'';
+    if(prox && !row.test(prox) && (/\($|\b(de|do|da|mais|e|para)$/.test(titulo) || (titulo.match(/\(/g)||[]).length>(titulo.match(/\)/g)||[]).length || /^[a-zà-ú(]/.test(prox))) titulo+=' '+prox;
+    if(!titulo) return;
+    if(/Etapa \(\d+ dias\)/.test(titulo)) titulo='Estudos Temáticos: '+titulo;
+    if(fim && fim<inicio){ titulo+=' (data final ilegível no PDF, confira)'; fim=''; }
+    const prazo=fim && /%|trancamento/i.test(titulo);
+    if(prazo) titulo='Último dia: '+titulo;
+    else if(fim) titulo+=` (até ${fim.slice(8)}/${fim.slice(5,7)})`;
+    eventos.push({data:prazo?fim:inicio,fim:prazo?'':fim,titulo:titulo.slice(0,160),tipo:'evento'});
+  });
+  const ano=(eventos[0]?.data||'').slice(0,4);
+  const locais=String(text).replace(/\s+/g,' ').matchAll(/Feriados no Município de ([^()]+?) ?\(([\d\/ –-]+)\)/g);
+  for(const f of locais) for(const d of f[2].match(/\d{2}\/\d{2}/g)||[]) if(ano) eventos.push({data:iso(d.slice(0,2),d.slice(3),ano),fim:'',titulo:`Feriado em ${f[1].trim()}`,tipo:'feriado'});
+  return eventos.length?{eventos}:null;
+}
+
 function parseJsonResponse(text){
   const clean=String(text||'').replace(/```json|```/gi,'').trim();
   try{return JSON.parse(clean);}catch(_){
@@ -518,4 +553,4 @@ function mergeJsonObjects(objects){
   return out;
 }
 
-module.exports={TEXT_MODEL,SMALL_TEXT_MODEL,VISION_MODEL,GEMINI_MODEL,GEMINI_VISION_MODEL,requestId,geminiContentsToGroq,buildMessagesFromGemini,callAI,callGemini,callGroq,splitIntoChunks,parseJsonResponse,mergeJsonObjects,CHUNK_CHARS,sniffMimeFromBase64,normalizeExtractedPdfText,parseSigaaHistoryText,parseSigaaEnrollmentText};
+module.exports={TEXT_MODEL,SMALL_TEXT_MODEL,VISION_MODEL,GEMINI_MODEL,GEMINI_VISION_MODEL,requestId,geminiContentsToGroq,buildMessagesFromGemini,callAI,callGemini,callGroq,splitIntoChunks,parseJsonResponse,mergeJsonObjects,CHUNK_CHARS,sniffMimeFromBase64,normalizeExtractedPdfText,parseSigaaHistoryText,parseSigaaEnrollmentText,parseAcademicCalendarText};
