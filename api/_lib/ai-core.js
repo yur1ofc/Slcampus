@@ -252,7 +252,8 @@ function normalizeExtractedPdfText(text){
   return String(text||'')
     .replace(/\r/g,'')
     .replace(/[\u00ad]/g,'')
-    .replace(/-\n(?=\S)/g,'')
+    // Só junta palavra hifenizada: "--" no fim da linha é coluna vazia do SIGAA.
+    .replace(/(?<=[a-zà-ú])-\n(?=[a-zà-ú])/g,'')
     .replace(/[ \t]+\n/g,'\n')
     .replace(/\n{3,}/g,'\n\n')
     .trim();
@@ -351,6 +352,25 @@ function parseSigaaHistoryText(text){
     rows.push({periodo:period,codigo,nome,cargaHoraria:vals.length?Number(vals[0])||0:0,creditos:0,notaFinal,status,frequencia});
   };
 
+  // Formato real do pdf-parse (SIGAA/UFOB): período numa linha, nome, docente e
+  // as colunas grudadas: turma, situação, código, CH, freq., nota mín., hora-aula, média.
+  const gluedRe=/^(?:\d{2}|--)(APRN|APR|CANC|DISP|MATR|REC|REPMF|REPNF|REPF|REPN|REP|TRANC|TRANS|INCORP|CUMP)([A-Z]{2,5}\d{4})(\d{2,3}?)(100,0|\d{1,2},\d|--)(\d{1,2}\.\d|--)[*e&#@§%]?(\d{2,3})(\d{1,2}\.\d|--)$/;
+  let block=null;
+  for(const line of source.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
+    if(/^Componentes Curriculares Obrigat[óo]rios Pendentes/i.test(line)) break;
+    if(/^\d{4}\.\d$/.test(line)){ block={periodo:line,nome:[],docente:false}; continue; }
+    if(!block) continue;
+    const m=line.match(gluedRe);
+    if(m){
+      const [,status,codigo,ch,freq,,,media]=m;
+      pushRow(block.periodo,codigo,block.nome.join(' '),[ch,freq,null,media],status);
+      block=null; continue;
+    }
+    if(/\(\d+h\)/.test(line)) block.docente=true;
+    else if(!block.docente) block.nome.push(line);
+  }
+  const glued=rows.length>0;
+
   // SIGAA's extracted PDF text can place a complete row on one line.
   // Accept the row whenever period, component code, numeric columns and status are present,
   // even if the teacher/name spacing differs between PDF versions.
@@ -359,7 +379,7 @@ function parseSigaaHistoryText(text){
   const fullRowRe=new RegExp('^(\\d{4}\\.\\d)\\s+(.*?)\\s+([A-Z]{2,5}\\s?\\d{3,5})\\s+(.*?)(?:\\s+)(\\d{2,3})\\s+(\\d+)\\s+(\\d+)\\s+([\\d,.-]+|--)\\s+([\\d,.-]+|--)\\s+([\\d,.-]+|--)\\s+('+statusRe+')\\s*$','i');
   const tailRe=new RegExp('(?:^|\\s)([A-Z]{2,5}\\s?\\d{3,5})\\s+(\\d{2,3})\\s+(\\d+)\\s+(\\d+)\\s+([\\d,.-]+|--)\\s+([\\d,.-]+|--)\\s+([\\d,.-]+|--)\\s+('+statusRe+')\\s*$','i');
   let pendingPeriod='', pendingName='';
-  for(const line of lineRows){
+  for(const line of (glued?[]:lineRows)){
     if(/^(Componentes Curriculares Obrigatórios Pendentes|Componentes Extra Curriculares|Legenda\b)/i.test(line)) { pendingPeriod=''; pendingName=''; break; }
     const full=line.match(fullRowRe);
     if(full){
@@ -420,6 +440,50 @@ function parseSigaaHistoryText(text){
   return {periodos,periodoAtualDetectado:atual,equivalencias:[]};
 }
 
+// Atestado de matrícula do SIGAA: legenda (código → nome, docente, sala) e
+// tabela de horários. Só entram turmas com status MATRICULADO.
+function parseSigaaEnrollmentText(text){
+  const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const all=lines.join('\n');
+  if(!/ATESTADO DE MATR[ÍI]CULA/i.test(all)) return null;
+  const turmas={};
+  const table=lines.findIndex(l=>/^TABELA DE HOR[ÁA]RIOS/i.test(l));
+  if(table<0) return null;
+  for(let i=0;i<table;i++){
+    if(!/^[A-Z]{2,5}\d{4}$/.test(lines[i])) continue;
+    let t=i+1; while(t<table && !/^Tipo:/i.test(lines[t])) t++;
+    const before=lines.slice(i+1,t);
+    if(t>=table || before.length<2) continue;
+    let e=t+1; while(e<table && !/^[A-Z]{2,5}\d{4}$/.test(lines[e])) e++;
+    if(!lines.slice(t+1,e).some(l=>/^MATRICULADO$/i.test(l))) continue;
+    turmas[lines[i]]={materia:before.slice(0,-1).join(' '),professor:before[before.length-1],local:(lines[t].split(/Local:/i)[1]||'').trim()};
+  }
+  const sala=(local,dia)=>{
+    const porDia=[...local.matchAll(/\s*([^()]+?)\s*\(([2-7]+)[MTN]\d+\)/g)];
+    return porDia.length ? (porDia.find(m=>m[2].includes(String(dia+1)))?.[1]||'') : local;
+  };
+  const dias=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
+  const slots=[]; let times=[];
+  for(const line of lines.slice(table+1)){
+    if(/^ATEN[ÇC][ÃA]O/i.test(line)) break;
+    const cells=line.match(/---|[A-Z]{2,5}\d{4}/g);
+    if(cells && cells.join('')===line.replace(/\s+/g,'') && cells.length===7 && times.length>=2){
+      const [inicio,fim]=times.slice(-2);
+      cells.forEach((codigo,dia)=>{ if(turmas[codigo]) slots.push({codigo,dia,inicio,fim}); });
+      times=[];
+    }else times.push(...(line.match(/\d{2}:\d{2}/g)||[]));
+  }
+  const aulas=[];
+  slots.sort((a,b)=>a.dia-b.dia||a.inicio.localeCompare(b.inicio)).forEach(s=>{
+    const t=turmas[s.codigo]; const last=aulas[aulas.length-1];
+    if(last && last.codigo===s.codigo && last.dia===dias[s.dia] && last.fim===s.inicio){ last.fim=s.fim; return; }
+    aulas.push({codigo:s.codigo,materia:t.materia,dia:dias[s.dia],inicio:s.inicio,fim:s.fim,sala:sala(t.local,s.dia),professor:t.professor});
+  });
+  if(!aulas.length) return null;
+  const periodo=all.match(/Per[íi]odo Letivo:\s*(\d{4}\.\d)\s*\(\d{2}\/\d{2}\/\d{4}\s*[àa]\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+  return {aulas,periodo:periodo?.[1]||'',periodoFim:periodo?`${periodo[4]}-${periodo[3]}-${periodo[2]}`:''};
+}
+
 function parseJsonResponse(text){
   const clean=String(text||'').replace(/```json|```/gi,'').trim();
   try{return JSON.parse(clean);}catch(_){
@@ -454,4 +518,4 @@ function mergeJsonObjects(objects){
   return out;
 }
 
-module.exports={TEXT_MODEL,SMALL_TEXT_MODEL,VISION_MODEL,GEMINI_MODEL,GEMINI_VISION_MODEL,requestId,geminiContentsToGroq,buildMessagesFromGemini,callAI,callGemini,callGroq,splitIntoChunks,parseJsonResponse,mergeJsonObjects,CHUNK_CHARS,sniffMimeFromBase64,normalizeExtractedPdfText,parseSigaaHistoryText};
+module.exports={TEXT_MODEL,SMALL_TEXT_MODEL,VISION_MODEL,GEMINI_MODEL,GEMINI_VISION_MODEL,requestId,geminiContentsToGroq,buildMessagesFromGemini,callAI,callGemini,callGroq,splitIntoChunks,parseJsonResponse,mergeJsonObjects,CHUNK_CHARS,sniffMimeFromBase64,normalizeExtractedPdfText,parseSigaaHistoryText,parseSigaaEnrollmentText};
