@@ -25,8 +25,26 @@ module.exports=async function handler(req,res){
     const built=await AI.buildMessagesFromGemini(body.contents);
     if(!built.messages.length)return res.status(400).json({error:'Nenhum conteúdo utilizável foi encontrado no arquivo.'});
     const requestPromptText=(body.contents||[]).flatMap(c=>Array.isArray(c?.parts)?c.parts:[]).map(p=>p?.text||'').join('\n');
-    const looksLikeHistory=/hist[oó]rico escolar|Componentes Curriculares Cursados\/Cursando|periodoAtualDetectado|situa[cç][oõ]es devem usar as siglas do SIGAA/i.test(requestPromptText);
+    // O pedido de classificação cita "histórico escolar", então precisa ser tratado à parte.
+    const isClassify=/^\s*Classifique o documento/i.test(requestPromptText);
+    const looksLikeHistory=!isClassify && /hist[oó]rico escolar|Componentes Curriculares Cursados\/Cursando|periodoAtualDetectado|situa[cç][oõ]es devem usar as siglas do SIGAA/i.test(requestPromptText);
     const looksLikeGrade=/grade curricular|fluxograma|\"faculdade\"[\s\S]*\"disciplinas\"|\"cargaHoraria\"/i.test(requestPromptText);
+
+    // Documentos do SIGAA em PDF são lidos aqui mesmo: sem IA, sem gastar cota.
+    const isSchedule=/\"aulas\"\s*:/.test(requestPromptText);
+    if(!built.hasImage && built.pdfChunks?.length && (isClassify||isSchedule)){
+      const pdfText=built.pdfChunks.join('\n\n');
+      const matricula=AI.parseSigaaEnrollmentText(pdfText);
+      const answer=isSchedule ? matricula
+        : matricula ? {tipo:'horario'}
+        : AI.parseSigaaHistoryText(pdfText).periodos.length ? {tipo:'historico'} : null;
+      if(answer){
+        return res.status(200).json({
+          candidates:[{content:{role:'model',parts:[{text:JSON.stringify(answer)}]}}],
+          meta:{provider:'local-sigaa-parser',model:'deterministic',requestId:rid,pdfCount:built.pdfCount}
+        });
+      }
+    }
 
     if(looksLikeHistory && !built.hasImage && built.pdfChunks?.length){
       const deterministic=AI.parseSigaaHistoryText(built.pdfChunks.join('\n\n'));
