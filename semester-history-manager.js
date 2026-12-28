@@ -554,7 +554,7 @@ REGRAS CRÍTICAS:
         overlay.querySelectorAll('[data-hist-edit]').forEach(btn => btn.onclick = () => renderEditor(app, Number(btn.dataset.histEdit)));
         overlay.querySelectorAll('[data-hist-delete]').forEach(btn => btn.onclick = async () => {
             const idx = Number(btn.dataset.histDelete); const archive = getArchives(app)[idx]; if (!archive) return;
-            if (!confirm(`Excluir o registro histórico de ${archive.numero ? archive.numero + 'º semestre' : 'este semestre'}? Isso não altera o semestre atual.`)) return;
+            if (!await window.SLCConfirm.show(`Excluir o registro histórico de ${archive.numero ? archive.numero + 'º semestre' : 'este semestre'}? Isso não altera o semestre atual.`)) return;
             getArchives(app).splice(idx, 1);
             const ok = await window.dbService?.saveData?.('archivedSemesters', getArchives(app));
             if (!ok) { showToast?.('Não foi possível salvar a exclusão.', 'error'); return; }

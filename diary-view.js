@@ -456,16 +456,18 @@ class DiaryView {
 
         document.querySelectorAll('.diario-excluir-log').forEach(btn => {
             btn.addEventListener('click', async e => {
-                if (!confirm('Excluir o registro do dia?')) return;
-                await window.dailyLogService.removerLog(e.currentTarget.dataset.id);
+                const id = e.currentTarget.dataset.id; // some depois do await
+                if (!await window.SLCConfirm.show('Excluir o registro do dia?')) return;
+                await window.dailyLogService.removerLog(id);
                 this.refreshTimeline(app);
             });
         });
 
         document.querySelectorAll('.diario-excluir-diario').forEach(btn => {
             btn.addEventListener('click', async e => {
-                if (!confirm('Excluir esse diário de aula?')) return;
-                await window.classDiaryService.removerDiario(e.currentTarget.dataset.id);
+                const id = e.currentTarget.dataset.id; // some depois do await
+                if (!await window.SLCConfirm.show('Excluir esse diário de aula?')) return;
+                await window.classDiaryService.removerDiario(id);
                 this.refreshTimeline(app);
             });
         });

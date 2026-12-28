@@ -712,7 +712,7 @@ class StudyLifeControl {
 
             // Aba Perfil — sair da conta
             document.getElementById('config-logout-btn')?.addEventListener('click', async () => {
-                if (!confirm('Deseja realmente sair da sua conta?')) return;
+                if (!await window.SLCConfirm.show('Deseja realmente sair da sua conta?')) return;
                 await window.authService?.logout();
             });
 
@@ -735,7 +735,7 @@ class StudyLifeControl {
             });
 
             document.getElementById('btn-regenerar-calendario')?.addEventListener('click', async () => {
-                if (!confirm('O link antigo vai parar de funcionar. Você vai precisar assinar o novo link de novo no seu app de calendário. Continuar?')) return;
+                if (!await window.SLCConfirm.show('O link antigo vai parar de funcionar. Você vai precisar assinar o novo link de novo no seu app de calendário. Continuar?')) return;
                 const token = await window.calendarFeed?.regenerateToken();
                 if (token) {
                     const container = document.getElementById('view-container');
@@ -1367,7 +1367,7 @@ class StudyLifeControl {
     }
 
     async excluirCurriculum(id) {
-        if (!confirm('Deseja excluir este componente da grade curricular?')) return;
+        if (!await window.SLCConfirm.show('Deseja excluir este componente da grade curricular?')) return;
 
         const success = await dbService.removeItem('curriculum', id);
         if (success) {
@@ -2109,7 +2109,7 @@ class StudyLifeControl {
     }
 
     async limparDados() {
-        if (!confirm('Tem certeza? Todos os dados serão perdidos.')) return;
+        if (!await window.SLCConfirm.show('Tem certeza? Todos os dados serão perdidos.')) return;
 
         const success = await dbService.clearAllData();
         if (success) {
@@ -2120,7 +2120,7 @@ class StudyLifeControl {
     }
 
     async excluirSessao(id, jaConfirmado = false) {
-        if (!jaConfirmado && !confirm('Tem certeza que deseja excluir esta sessão?')) return;
+        if (!jaConfirmado && !await window.SLCConfirm.show('Tem certeza que deseja excluir esta sessão?')) return;
 
         const success = await dbService.removeItem('sessions', id);
         if (success) {
@@ -2130,7 +2130,7 @@ class StudyLifeControl {
     }
 
     async excluirTarefa(id, jaConfirmado = false) {
-        if (!jaConfirmado && !confirm('Tem certeza que deseja excluir esta tarefa?')) return;
+        if (!jaConfirmado && !await window.SLCConfirm.show('Tem certeza que deseja excluir esta tarefa?')) return;
 
         const success = await dbService.removeItem('tasks', id);
         if (success) {
@@ -2140,7 +2140,7 @@ class StudyLifeControl {
     }
 
     async excluirProva(id, jaConfirmado = false) {
-        if (!jaConfirmado && !confirm('Tem certeza que deseja excluir esta prova?')) return;
+        if (!jaConfirmado && !await window.SLCConfirm.show('Tem certeza que deseja excluir esta prova?')) return;
 
         const success = await dbService.removeItem('exams', id);
         if (success) {
@@ -2150,7 +2150,7 @@ class StudyLifeControl {
     }
 
     async excluirTopico(id, jaConfirmado = false) {
-        if (!jaConfirmado && !confirm('Tem certeza que deseja excluir este tópico?')) return;
+        if (!jaConfirmado && !await window.SLCConfirm.show('Tem certeza que deseja excluir este tópico?')) return;
 
         const success = await dbService.removeItem('learningMap', id);
         if (success) {
@@ -2160,7 +2160,7 @@ class StudyLifeControl {
     }
 
     async excluirMaterial(id, jaConfirmado = false) {
-        if (!jaConfirmado && !confirm('Tem certeza que deseja excluir este material?')) return;
+        if (!jaConfirmado && !await window.SLCConfirm.show('Tem certeza que deseja excluir este material?')) return;
 
         const success = await dbService.removeItem('materials', id);
         if (success) {
@@ -2170,7 +2170,7 @@ class StudyLifeControl {
     }
 
     async excluirNota(id, jaConfirmado = false) {
-        if (!jaConfirmado && !confirm('Tem certeza que deseja excluir esta nota?')) return;
+        if (!jaConfirmado && !await window.SLCConfirm.show('Tem certeza que deseja excluir esta nota?')) return;
 
         const success = await dbService.removeItem('grades', id);
         if (success) {
@@ -2180,7 +2180,7 @@ class StudyLifeControl {
     }
 
     async excluirMateria(id, jaConfirmado = false) {
-        if (!jaConfirmado && !confirm('ATENÇÃO: Excluir esta matéria também excluirá todas as sessões, tarefas, provas, tópicos, notas, materiais e aulas relacionados. Continuar?')) return;
+        if (!jaConfirmado && !await window.SLCConfirm.show('ATENÇÃO: Excluir esta matéria também excluirá todas as sessões, tarefas, provas, tópicos, notas, materiais e aulas relacionados. Continuar?')) return;
 
         const materia = this.data.subjects.find(s => s.id === id);
         if (!materia) return;
@@ -3220,7 +3220,7 @@ StudyLifeControl.prototype.editarExtraCourse = function(id) {
 };
 
 StudyLifeControl.prototype.excluirExtraCourse = async function(id) {
-    if (!confirm('Deseja excluir este curso extra?')) return;
+    if (!await window.SLCConfirm.show('Deseja excluir este curso extra?')) return;
     const success = await dbService.removeItem('extraCourses', id);
     if (success) {
         this.loadView('cursos-extras');
@@ -4176,7 +4176,7 @@ StudyLifeControl.prototype.criarDadosDemo = function() {
 };
 
 StudyLifeControl.prototype.carregarDemoPublica = async function() {
-    if (!confirm('Isso vai substituir os dados atuais pela demonstração. Continuar?')) return false;
+    if (!await window.SLCConfirm.show('Isso vai substituir os dados atuais pela demonstração. Continuar?')) return false;
     this.data = this.criarDadosDemo();
     const success = await dbService.saveAllData(this.data);
     if (success) {

@@ -9,7 +9,7 @@
 // navegador não reinstala o SW e o cache-first serve os arquivos antigos
 // para sempre (o STATIC_CACHE pré-cacheado na instalação nunca é atualizado
 // por conta própria — só a activate com nome de cache novo o substitui).
-const CACHE_VERSION = 'slc-v138-salvar-rapido';
+const CACHE_VERSION = 'slc-v139-caixas-proprias';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -39,6 +39,7 @@ const STATIC_ASSETS = [
   './landing.js',
   './database.js',
   './loading-indicator.js',
+  './dialogs.js',
   './daily-log.js',
   './class-diary.js',
   './diary-view.js',

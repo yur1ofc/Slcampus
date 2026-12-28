@@ -641,7 +641,7 @@
                 const id = btn.dataset.lockId;
                 const item = curriculum.find(i => i.id === id);
                 if (!item) return;
-                if (!confirm(`Trancar "${item.nome}"? Ela ficará disponível para cursar novamente mais tarde, sem nota registrada.`)) return;
+                if (!await window.SLCConfirm.show(`Trancar "${item.nome}"? Ela ficará disponível para cursar novamente mais tarde, sem nota registrada.`)) return;
                 item.status = 'trancada';
                 item.nota = null;
                 app.data.curriculum = curriculum;
@@ -660,7 +660,7 @@
                 const id = btn.dataset.removeId;
                 const item = curriculum.find(i => i.id === id);
                 if (!item) return;
-                if (!confirm(`Remover "${item.nome}" das matérias que você está cursando agora? Ela voltará para "Não cursada".`)) return;
+                if (!await window.SLCConfirm.show(`Remover "${item.nome}" das matérias que você está cursando agora? Ela voltará para "Não cursada".`)) return;
                 item.status = 'nao-cursada';
                 item.nota = null;
                 app.data.curriculum = curriculum;

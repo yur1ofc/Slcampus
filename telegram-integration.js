@@ -81,7 +81,7 @@
   }
 
   async function disconnect(reconnect=false){
-    if(!reconnect && !confirm('Desvincular o Telegram deste perfil?'))return false;
+    if(!reconnect && !await window.SLCConfirm.show('Desvincular o Telegram deste perfil?'))return false;
     try{const r=await authFetch('/api/telegram-link',{method:'POST',body:JSON.stringify({action:'disconnect'})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Falha ao desvincular.');setTgState(null);setToast(reconnect?'Telegram pronto para uma nova conexão.':'Telegram desvinculado.','success');return true;}catch(e){setToast(e.message,'error');return false;}
   }
 

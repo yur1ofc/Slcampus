@@ -53,48 +53,7 @@
   // 1. CONFIRMAÇÃO DE DELETE BONITA (substitui window.confirm feio)
   // ═══════════════════════════════════════════════════════════════
   function showDeleteConfirm(msg, onConfirm) {
-    const existing = document.getElementById('slc-confirm-modal');
-    if (existing) existing.remove();
-
-    const modal = document.createElement('div');
-    modal.id = 'slc-confirm-modal';
-    modal.style.cssText = `
-      position:fixed;inset:0;z-index:9999;
-      display:flex;align-items:center;justify-content:center;
-      background:rgba(2,6,23,0.65);backdrop-filter:blur(4px);
-      animation:fadeIn .15s ease;
-    `;
-    modal.innerHTML = `
-      <div style="
-        background:var(--bg-secondary);border:1px solid var(--border);
-        border-radius:var(--radius-lg);padding:28px 32px;max-width:380px;width:90%;
-        box-shadow:0 25px 50px rgba(0,0,0,0.4);animation:slideUp .18s ease;
-        text-align:center;
-      ">
-        <div style="width:48px;height:48px;border-radius:50%;background:rgba(239,68,68,.12);
-          display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-          <i class="fas fa-trash" style="color:#ef4444;font-size:20px;"></i>
-        </div>
-        <h3 style="font-size:16px;font-weight:600;margin-bottom:8px;color:var(--text-primary);">Confirmar exclusão</h3>
-        <p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:24px;">${msg}</p>
-        <div style="display:flex;gap:10px;justify-content:center;">
-          <button id="slc-confirm-cancel" style="
-            padding:9px 22px;border-radius:var(--radius-sm);border:1px solid var(--border);
-            background:transparent;color:var(--text-primary);cursor:pointer;font-size:13px;
-            font-family:inherit;transition:background .15s;
-          ">Cancelar</button>
-          <button id="slc-confirm-ok" style="
-            padding:9px 22px;border-radius:var(--radius-sm);border:none;
-            background:#ef4444;color:#fff;cursor:pointer;font-size:13px;font-weight:500;
-            font-family:inherit;transition:opacity .15s;
-          ">Excluir</button>
-        </div>
-      </div>`;
-
-    document.body.appendChild(modal);
-    document.getElementById('slc-confirm-cancel').onclick = () => modal.remove();
-    document.getElementById('slc-confirm-ok').onclick = () => { modal.remove(); onConfirm(); };
-    modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+    window.SLCConfirm.show(msg, { titulo: 'Confirmar exclusão', ok: 'Excluir', perigo: true }).then(sim => { if (sim) onConfirm(); });
   }
 
   // Substitui window.confirm por modal bonito para todas as exclusões
@@ -130,7 +89,7 @@
         const mat = this.data?.subjects?.find(s => s.id === id);
         const nome = mat?.nome || 'esta matéria';
         showDeleteConfirm(
-          `Excluir <strong>${escapeHtml(nome)}</strong>? Isso também remove todas as sessões, tarefas, provas, notas e materiais relacionados.`,
+          `Excluir ${nome}? Isso também remove todas as sessões, tarefas, provas, notas e materiais relacionados.`,
           () => origMateria.call(self, id, true)
         );
       };

@@ -256,7 +256,7 @@
         `<div class="resource-empty"><i class="fas fa-folder-open"></i><h3>${items.length?'Nenhum recurso encontrado':'Sua biblioteca ainda está vazia'}</h3><p>${items.length?'Tente outro filtro ou termo de busca.':'Adicione seu primeiro PDF, vídeo, e-book ou link de estudo.'}</p></div>`;
       grid.querySelectorAll('[data-resource-delete]').forEach(btn=>btn.onclick=async()=> {
         const item=items.find(x=>x.id===btn.dataset.resourceDelete); if(!item) return;
-        if (!window.SLCConfirm?.show) { if(!confirm('Excluir este recurso?')) return; } else if(!(await window.SLCConfirm.show('Excluir este recurso?'))) return;
+        if (!(await window.SLCConfirm.show('Excluir este recurso?'))) return;
         await remove(item); const i=items.indexOf(item); if(i>=0)items.splice(i,1); draw();
       });
       grid.querySelectorAll('[data-resource-open]').forEach(btn=>btn.onclick=()=>{
